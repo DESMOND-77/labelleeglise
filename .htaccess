@@ -54,6 +54,23 @@ ServerSignature Off
   </IfModule>
 </Files>
 
+# ---- PWA : types MIME et fraîcheur du Service Worker / manifeste ----
+# Le Service Worker et le manifeste doivent être revalidés à chaque visite :
+# un SW mis en cache HTTP trop longtemps retarde les mises à jour (plan §11).
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType text/javascript .js
+</IfModule>
+<FilesMatch "^(sw\.js|site\.webmanifest)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, must-revalidate"
+  </IfModule>
+</FilesMatch>
+
+# ---- uploads/ : dossier MIXTE (photos de profil privées + albums publics) ----
+# Ni le Service Worker (réseau seul, voir sw.js) ni un cache HTTP ne doit en
+# conserver une copie : la règle `no-store` est posée dans uploads/.htaccess.
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
