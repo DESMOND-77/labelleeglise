@@ -260,6 +260,12 @@
       if (!draft || !draft.payload) {
         return null;
       }
+      // L'empreinte de base change après un enregistrement serveur réussi.
+      // En cas d'erreur, elle reste identique : le brouillon est conservé.
+      if (draft.baseFingerprint && meta.baseFingerprint
+          && draft.baseFingerprint !== meta.baseFingerprint) {
+        return outbox().removeDraft(draft.draft_id).then(function () { return null; });
+      }
       var banner = document.createElement('div');
       banner.className = 'pwa-restore alert alert-info';
       banner.setAttribute('role', 'status');
