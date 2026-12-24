@@ -56,7 +56,7 @@ class RapportSettingsService
     public function getTime(string $cle): ?string
     {
         $v = trim((string) ($this->repo->get($cle) ?? ''));
-        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v) ? $v : null;
+        return preg_match('/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $v) ? substr($v, 0, 5) : null;
     }
 
     public function graceMinutes(): int
