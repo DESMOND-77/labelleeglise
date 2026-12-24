@@ -81,7 +81,7 @@ class UserRepository
             }
             $adminCount = (int) Query::value("SELECT COUNT(*) FROM users WHERE role = 'admin'");
             if ($u['role'] === 'admin' && $adminCount <= 1) {
-                throw new \\RuntimeException('Le dernier compte administrateur ne peut pas être supprimé.');
+                throw new \RuntimeException('Le dernier compte administrateur ne peut pas être supprimé.');
             }
             Query::run('DELETE FROM users_basontas WHERE user_id = ?', [$id]);
             Query::run('UPDATE bacentas SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
