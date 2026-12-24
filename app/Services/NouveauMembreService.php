@@ -91,6 +91,42 @@ class NouveauMembreService
         return ['ok' => true, 'id' => $nmId];
     }
 
+    /**
+     * Enregistre directement un ancien membre dans la liste générale,
+     * sans créer de dossier de suivi des nouveaux membres ni exiger trois présences.
+     */
+    public function registerHistorical(array $in): array
+    {
+        $nom = trim((string) ($in['nom'] ?? ''));
+        $prenom = trim((string) ($in['prenom'] ?? ''));
+        if ($nom === '' || $prenom === '') {
+            return ['ok' => false, 'error' => 'champs_requis'];
+        }
+        $data = [
+            'nom' => $nom,
+            'prenom' => $prenom,
+            'email' => 'ancien_' . bin2hex(random_bytes(8)) . '@prospects.local',
+            'password' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT),
+            'role' => 'membre',
+            'sexe' => in_array($in['sexe'] ?? null, ['M', 'F'], true) ? $in['sexe'] : null,
+            'date_naissance' => trim((string) ($in['date_naissance'] ?? '')) ?: null,
+            'telephone' => trim((string) ($in['telephone'] ?? '')) ?: null,
+            'quartier' => trim((string) ($in['quartier'] ?? '')) ?: null,
+            'bacenta_id' => (int) ($in['bacenta_id'] ?? 0) ?: null,
+            'invite_par' => (int) ($in['invite_par'] ?? 0) ?: null,
+            'recu_par' => (int) ($in['recu_par'] ?? 0) ?: null,
+            'date_recu' => trim((string) ($in['date_recu'] ?? '')) ?: null,
+            'compte_actif' => 0,
+            'email_verified' => 1,
+            'email_verified_at' => date('Y-m-d H:i:s'),
+            'account_status' => 'disabled',
+        ];
+        $userId = Query::transaction(function () use ($data) {
+            return $this->users->insert($data);
+        });
+        return ['ok' => true, 'user_id' => $userId];
+    }
+
     /** Attribution/réattribution admin-only (vérifié côté contrôleur) à un berger/MS/pasteur/révérend. */
     public function assignResponsable(int $nmId, ?int $responsableId, int $actorId): array
     {
