@@ -184,13 +184,13 @@ $heure = $s('heure_limite_defaut');
               </span>
             </fieldset>
             <label>Début
-              <input type="time" name="heure_debut" value="<?= h((string) ($item['heure_debut'] ?? '')) ?>">
+              <input type="time" name="heure_debut" value="<?= h(substr((string) ($item['heure_debut'] ?? ''), 0, 5)) ?>">
             </label>
             <label>Fin
-              <input type="time" name="heure_fin" value="<?= h((string) ($item['heure_fin'] ?? '')) ?>">
+              <input type="time" name="heure_fin" value="<?= h(substr((string) ($item['heure_fin'] ?? ''), 0, 5)) ?>">
             </label>
             <label>Heure limite
-              <input type="time" name="heure_limite" value="<?= h((string) ($item['heure_limite'] ?? '')) ?>">
+              <input type="time" name="heure_limite" value="<?= h(substr((string) ($item['heure_limite'] ?? ''), 0, 5)) ?>">
               <small class="suivi-cell-sub">Vide = défaut global</small>
             </label>
             <button type="submit" class="btn btn-outline btn-sm"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
