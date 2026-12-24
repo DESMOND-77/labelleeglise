@@ -173,7 +173,7 @@ class RapportSettingsService
             if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) {
                 throw new \RuntimeException('Heure invalide pour « ' . $key . ' » (format HH:MM attendu).');
             }
-            $out[$key] = $v;
+            $out[$key] = substr($v, 0, 5);
         }
 
         $grace = (int) ($values['grace_minutes'] ?? 720);
@@ -247,8 +247,9 @@ class RapportSettingsService
                 return 'Heure invalide pour « ' . $label . ' » (format HH:MM attendu).';
             }
         }
-        $debut = trim((string) ($debut ?? ''));
-        $fin = trim((string) ($fin ?? ''));
+        $debut = substr(trim((string) ($debut ?? '')), 0, 5);
+        $fin = substr(trim((string) ($fin ?? '')), 0, 5);
+        $limite = trim((string) ($limite ?? '')) === '' ? null : substr(trim((string) $limite), 0, 5);
         if ($debut !== '' && $fin !== '' && $fin <= $debut) {
             return 'L\'heure de fin doit être postérieure à l\'heure de début.';
         }
