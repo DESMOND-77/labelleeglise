@@ -170,7 +170,7 @@ class RapportSettingsService
                 $out[$key] = ''; // vide = non configurée (heure_limite_defaut ⇒ erreur de config visible)
                 continue;
             }
-            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) {
+            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $v)) {
                 throw new \RuntimeException('Heure invalide pour « ' . $key . ' » (format HH:MM attendu).');
             }
             $out[$key] = substr($v, 0, 5);
@@ -243,7 +243,7 @@ class RapportSettingsService
         $timeKeys = ['heure_debut' => $debut, 'heure_fin' => $fin, 'heure_limite' => $limite];
         foreach ($timeKeys as $label => $value) {
             $v = trim((string) ($value ?? ''));
-            if ($v !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $v)) {
+            if ($v !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $v)) {
                 return 'Heure invalide pour « ' . $label . ' » (format HH:MM attendu).';
             }
         }
