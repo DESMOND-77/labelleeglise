@@ -74,16 +74,24 @@ class UserRepository
 
     public function delete(int $id): void
     {
-        $adminCount = (int) Query::value("SELECT COUNT(*) FROM users WHERE role = 'admin'");
-        $u = $this->find($id);
-        if ($u && $u['role'] === 'admin' && $adminCount <= 1) {
-            return; // dernier admin protégé
-        }
-        Query::run('DELETE FROM users_basontas WHERE user_id = ?', [$id]);
-        Query::run('UPDATE bacentas SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
-        Query::run('UPDATE basontas SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
-        Query::run('UPDATE cultes SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
-        Query::run('DELETE FROM users WHERE id = ?', [$id]);
+        Query::transaction(function () use ($id): void {
+            $u = $this->find($id);
+            if (!$u) {
+                return;
+            }
+            $adminCount = (int) Query::value("SELECT COUNT(*) FROM users WHERE role = 'admin'");
+            if ($u['role'] === 'admin' && $adminCount <= 1) {
+                throw new \\RuntimeException('Le dernier compte administrateur ne peut pas être supprimé.');
+            }
+            Query::run('DELETE FROM users_basontas WHERE user_id = ?', [$id]);
+            Query::run('UPDATE bacentas SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
+            Query::run('UPDATE basontas SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
+            Query::run('UPDATE cultes SET responsable_id = NULL WHERE responsable_id = ?', [$id]);
+            // Les relations à clé étrangère sont supprimées ou détachées par
+            // leurs règles ON DELETE ; la suppression du profil et du compte
+            // reste atomique avec le nettoyage explicite ci-dessus.
+            Query::run('DELETE FROM users WHERE id = ?', [$id]);
+        });
     }
 
     public function emailTaken(string $email, ?int $exceptId = null): bool
