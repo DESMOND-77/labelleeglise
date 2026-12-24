@@ -569,7 +569,7 @@ class ActionsController extends Controller
                 }
                 // UserRepository::delete protège le dernier administrateur et
                 // supprime le compte ainsi que ses relations selon les FK.
-                _repo(\\App\\Repositories\\UserRepository::class)->delete($memberId);
+                _repo(\App\Repositories\UserRepository::class)->delete($memberId);
                 $this->redirect('index.php', ['page' => 'generale', 'saved' => 'Membre et compte associé supprimés.']);
                 break;
             }
