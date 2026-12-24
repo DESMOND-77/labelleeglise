@@ -622,6 +622,9 @@ function members_table(string $section, ?int $entityId, string $label, int $coun
     }
 
     $filterBox = '';
+    if ($section === 'generale' && $isAdmin) {
+        $filterBox .= '<div class="toolbar-actions" style="margin-bottom:var(--space-3)"><a class="btn btn-primary" href="' . h(url('index.php', ['page' => 'nouveau_membre', 'historique' => 1])) . '"><i class="fa-solid fa-user-plus"></i> Ajouter un ancien membre</a></div>';
+    }
     if (in_array($section, ['generale', 'bergers'], true)) {
         $filterBox = '<form method="get" action="index.php" class="filter-row">'
             . '<input type="hidden" name="page" value="' . h($section) . '">'
