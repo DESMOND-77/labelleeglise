@@ -375,7 +375,6 @@
           // Flux en ligne inchangé (plan §3.3). Le brouillon local devient
           // inutile ; le Service Worker capture la saisie si le réseau tombe.
           if (outbox()) {
-            outbox().removeDraft(outbox().scopeOf() + ':' + formKey).catch(function () { return null; });
             // Marqueur de compte pour le Service Worker : si le réseau tombe
             // pendant cet envoi, la saisie capturée sera rattachée au bon
             // compte (jamais à la file d'un autre utilisateur - plan §5.3).
