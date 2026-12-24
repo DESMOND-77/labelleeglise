@@ -607,7 +607,15 @@ function members_table(string $section, ?int $entityId, string $label, int $coun
         }
         $edit = '<a class="icon-btn" title="Modifier" href="' . h(url('index.php', $formParams)) . '"><i class="fa-solid fa-pen"></i></a>';
         $del = '<a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer ce membre ?" href="' . h(url('index.php', $delParams)) . '"><i class="fa-solid fa-trash"></i></a>';
-        $rows .= '<tr>' . $cells . '<td class="row-actions">' . $extra . $edit . ($section === 'bacentas' ? $del : '') . '</td></tr>';
+        $deleteGeneral = '';
+        if ($section === 'generale' && $isAdmin) {
+            $deleteGeneral = '<form method="post" action="index.php" style="display:inline" onsubmit="return confirm(\'Supprimer définitivement ce membre et son compte utilisateur associé ?\');">'
+                . '<input type="hidden" name="action" value="delete_member_from_general">'
+                . '<input type="hidden" name="member_id" value="' . (int) $m['id'] . '">'
+                . csrf_field()
+                . '<button type="submit" class="icon-btn danger" title="Supprimer le membre et son compte"><i class="fa-solid fa-trash"></i></button></form>';
+        }
+        $rows .= '<tr>' . $cells . '<td class="row-actions">' . $extra . $edit . ($section === 'bacentas' ? $del : $deleteGeneral) . '</td></tr>';
     }
     if ($members === []) {
         $rows = '<tr><td colspan="' . (count($cols) + 1) . '">' . empty_state('fa-inbox', 'Aucun membre pour le moment.') . '</td></tr>';
