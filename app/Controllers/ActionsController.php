@@ -557,6 +557,23 @@ class ActionsController extends Controller
 
             /* ---------- CRUD membre (users) ---------- */
 
+            case 'delete_member_from_general': {
+                $actor = $this->requireAdmin();
+                $memberId = (int) ($_POST['member_id'] ?? 0);
+                if ($memberId <= 0 || $memberId === (int) $actor['id']) {
+                    $this->redirect('index.php', ['page' => 'generale', 'error' => 'Membre invalide ou suppression de votre propre compte interdite.']);
+                }
+                $member = get_user($memberId);
+                if (!$member) {
+                    $this->redirect('index.php', ['page' => 'generale']);
+                }
+                // UserRepository::delete protège le dernier administrateur et
+                // supprime le compte ainsi que ses relations selon les FK.
+                _repo(\\App\\Repositories\\UserRepository::class)->delete($memberId);
+                $this->redirect('index.php', ['page' => 'generale', 'saved' => 'Membre et compte associé supprimés.']);
+                break;
+            }
+
             case 'save_membre': {
                 $user = $this->requireUser();
                 $id = (int) ($_POST['id'] ?? 0);
