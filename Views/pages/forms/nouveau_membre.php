@@ -3,7 +3,7 @@
    de passe demandé : voir NouveauMembreService::register() pour la
    génération du compte placeholder. */
 ?>
-<?= section_toolbar('Ajouter un nouveau membre') ?>
+<?= section_toolbar(!empty($historical) ? 'Ajouter un ancien membre' : 'Ajouter un nouveau membre') ?>
 <div class="form-page">
   <form method="post" action="index.php" class="form-card">
     <input type="hidden" name="action" value="<?= !empty($historical) ? 'save_ancien_membre' : 'save_nouveau_membre' ?>">
