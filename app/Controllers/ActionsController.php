@@ -1050,6 +1050,19 @@ class ActionsController extends Controller
 
             /* ---------- Nouveaux membres ---------- */
 
+            case 'save_ancien_membre': {
+                $actor = $this->requireUser();
+                if (($actor['role'] ?? '') !== 'admin') {
+                    $this->deny();
+                }
+                $result = nouveau_membre_service()->registerHistorical($_POST);
+                if (empty($result['ok'])) {
+                    $this->redirect('index.php', ['page' => 'nouveau_membre', 'historique' => 1, 'error' => 1]);
+                }
+                $this->redirect('index.php', ['page' => 'generale', 'saved' => 'Ancien membre ajouté à la liste générale.']);
+                break;
+            }
+
             case 'save_nouveau_membre': {
                 $user = $this->requireUser();
                 if (!auth_can_manage_nouveaux_membres()) {
