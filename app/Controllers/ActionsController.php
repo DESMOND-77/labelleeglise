@@ -796,16 +796,16 @@ class ActionsController extends Controller
                 }
                 save_unit_presence($unitType, $unitId, $date, $raw, $allowed);
                 try {
-                    (new \\App\\Services\\PresenceFelicitationService())->notifyAfterPointage(
+                    (new \App\Services\PresenceFelicitationService())->notifyAfterPointage(
                         $unitType,
                         $unitId,
                         $date,
                         $raw,
                         (int) current_user()['id']
                     );
-                } catch (\\Throwable $e) {
+                } catch (\Throwable $e) {
                     // Une notification ne doit jamais annuler un pointage déjà enregistré.
-                    \\App\\Core\\Logger::error('Échec des félicitations de présence : ' . $e->getMessage());
+                    error_log('Échec des félicitations de présence : ' . $e->getMessage());
                 }
                 if ($unitType === 'evenement') {
                     $this->redirect('index.php', ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date]);
@@ -1011,9 +1011,7 @@ class ActionsController extends Controller
 
             case 'presence_felicitation_toggle': {
                 $user = $this->requireAdmin();
-                rapport_settings_service()->save([
-                    'presence_felicitations_enabled' => isset($_POST['enabled']) ? '1' : '0',
-                ]);
+                rapport_settings_repository()->set('presence_felicitations_enabled', isset($_POST['enabled']) ? '1' : '0');
                 rapport_audit_repository()->log('presence_felicitation_toggle', 'presence_felicitation', null, 'Activation des félicitations de présence mise à jour.', (int) $user['id']);
                 $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Paramètres des félicitations de présence enregistrés.']);
                 break;
@@ -1021,7 +1019,7 @@ class ActionsController extends Controller
 
             case 'presence_felicitation_save': {
                 $user = $this->requireAdmin();
-                $errors = (new \\App\\Services\\PresenceFelicitationService())->saveRule($_POST, null, (int) $user['id']);
+                $errors = (new \App\Services\PresenceFelicitationService())->saveRule($_POST, null, (int) $user['id']);
                 if ($errors !== []) {
                     $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => implode(' ', $errors)]);
                 }
@@ -1036,7 +1034,7 @@ class ActionsController extends Controller
                 if ($ruleId <= 0) {
                     $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => 'Seuil invalide.']);
                 }
-                (new \\App\\Services\\PresenceFelicitationService())->deleteRule($ruleId);
+                (new \App\Services\PresenceFelicitationService())->deleteRule($ruleId);
                 rapport_audit_repository()->log('presence_felicitation_rule_delete', 'presence_felicitation_rule', $ruleId, 'Seuil de félicitations de présence supprimé.', (int) $user['id']);
                 $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence supprimé.']);
                 break;
