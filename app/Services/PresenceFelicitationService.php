@@ -40,6 +40,9 @@ class PresenceFelicitationService
 
         $rules = $this->allRules();
         foreach ($rules as $rule) {
+            if (empty($data['is_active']) || (int) $rule['is_active'] !== 1) {
+                continue;
+            }
             if ($id !== null && (int) $rule['id'] === $id) {
                 continue;
             }
