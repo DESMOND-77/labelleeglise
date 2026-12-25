@@ -374,7 +374,10 @@ class RapportSuiviController extends Controller
         $occ = rapport_occurrence_repository();
         $settings = rapport_settings_service()->all();
         $rules = rapport_scoring_service()->allRules();
-        $presenceRules = (new \App\Services\PresenceFelicitationService())->allRules();
+        $presenceService = new \App\Services\PresenceFelicitationService();
+        $presenceRules = $presenceService->allRules();
+        $editPresenceRuleId = (int) (Request::get('edit_presence_rule') ?? 0);
+        $editPresenceRule = $editPresenceRuleId > 0 ? $presenceService->findRule($editPresenceRuleId) : null;
         $weekDays = WEEK_DAYS;
         $centresCalendar = $occ->allCentresCalendar();
         $bacentasCalendar = $occ->allBacentasCalendar();
@@ -395,6 +398,7 @@ class RapportSuiviController extends Controller
             'settings' => $settings,
             'rules' => $rules,
             'presenceRules' => $presenceRules,
+            'editPresenceRule' => $editPresenceRule,
             'weekDays' => $weekDays,
             'centres' => $centresCalendar,
             'bacentas' => $bacentasCalendar,
