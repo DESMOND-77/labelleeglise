@@ -997,6 +997,39 @@ class ActionsController extends Controller
                 break;
             }
 
+            case 'presence_felicitation_toggle': {
+                $user = $this->requireAdmin();
+                rapport_settings_service()->save([
+                    'presence_felicitations_enabled' => isset($_POST['enabled']) ? '1' : '0',
+                ]);
+                rapport_audit_repository()->log('presence_felicitation_toggle', 'presence_felicitation', null, 'Activation des félicitations de présence mise à jour.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Paramètres des félicitations de présence enregistrés.']);
+                break;
+            }
+
+            case 'presence_felicitation_save': {
+                $user = $this->requireAdmin();
+                $errors = (new \\App\\Services\\PresenceFelicitationService())->saveRule($_POST, null, (int) $user['id']);
+                if ($errors !== []) {
+                    $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => implode(' ', $errors)]);
+                }
+                rapport_audit_repository()->log('presence_felicitation_rule_save', 'presence_felicitation_rule', null, 'Seuil de félicitations de présence ajouté.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence ajouté.']);
+                break;
+            }
+
+            case 'presence_felicitation_delete': {
+                $user = $this->requireAdmin();
+                $ruleId = (int) ($_POST['rule_id'] ?? 0);
+                if ($ruleId <= 0) {
+                    $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => 'Seuil invalide.']);
+                }
+                (new \\App\\Services\\PresenceFelicitationService())->deleteRule($ruleId);
+                rapport_audit_repository()->log('presence_felicitation_rule_delete', 'presence_felicitation_rule', $ruleId, 'Seuil de félicitations de présence supprimé.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence supprimé.']);
+                break;
+            }
+
             case 'rapport_rules_save': {
                 $user = $this->requireAdmin();
                 $payload = [
