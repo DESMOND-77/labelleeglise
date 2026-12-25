@@ -795,6 +795,18 @@ class ActionsController extends Controller
                     $raw[(int) $uid] = (string) $st;
                 }
                 save_unit_presence($unitType, $unitId, $date, $raw, $allowed);
+                try {
+                    (new \\App\\Services\\PresenceFelicitationService())->notifyAfterPointage(
+                        $unitType,
+                        $unitId,
+                        $date,
+                        $raw,
+                        (int) current_user()['id']
+                    );
+                } catch (\\Throwable $e) {
+                    // Une notification ne doit jamais annuler un pointage déjà enregistré.
+                    \\App\\Core\\Logger::error('Échec des félicitations de présence : ' . $e->getMessage());
+                }
                 if ($unitType === 'evenement') {
                     $this->redirect('index.php', ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date]);
                 }
