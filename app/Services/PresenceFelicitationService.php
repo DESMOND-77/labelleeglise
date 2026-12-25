@@ -18,6 +18,11 @@ class PresenceFelicitationService
         return Query::all('SELECT * FROM presence_felicitation_rules ORDER BY min_present ASC, id ASC');
     }
 
+    public function findRule(int $id): ?array
+    {
+        return Query::one('SELECT * FROM presence_felicitation_rules WHERE id = ?', [$id]);
+    }
+
     public function saveRule(array $data, ?int $id, int $actorId): array
     {
         $min = filter_var($data['min_present'] ?? null, FILTER_VALIDATE_INT);
