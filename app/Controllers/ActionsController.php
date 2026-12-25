@@ -1019,12 +1019,13 @@ class ActionsController extends Controller
 
             case 'presence_felicitation_save': {
                 $user = $this->requireAdmin();
-                $errors = (new \App\Services\PresenceFelicitationService())->saveRule($_POST, null, (int) $user['id']);
+                $ruleId = (int) ($_POST['rule_id'] ?? 0);
+                $errors = (new \App\Services\PresenceFelicitationService())->saveRule($_POST, $ruleId > 0 ? $ruleId : null, (int) $user['id']);
                 if ($errors !== []) {
                     $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => implode(' ', $errors)]);
                 }
-                rapport_audit_repository()->log('presence_felicitation_rule_save', 'presence_felicitation_rule', null, 'Seuil de félicitations de présence ajouté.', (int) $user['id']);
-                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence ajouté.']);
+                rapport_audit_repository()->log('presence_felicitation_rule_save', 'presence_felicitation_rule', null, 'Seuil de félicitations de présence enregistré.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence enregistré.']);
                 break;
             }
 
