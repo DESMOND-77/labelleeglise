@@ -74,8 +74,7 @@ class PresenceFelicitationService
      */
     public function notifyAfterPointage(string $unitType, int $unitId, string $date, array $rawStatuses, int $actorId): ?array
     {
-        $enabled = (string) Query::value("SELECT valeur FROM rapport_settings WHERE cle = 'presence_felicitations_enabled'") === '1';
-        if (!$enabled || !in_array($unitType, ['bacenta', 'basonta', 'cult', 'evenement'], true)) {
+        if (!in_array($unitType, ['bacenta', 'basonta', 'cult', 'evenement'], true)) {
             return null;
         }
 
@@ -91,7 +90,39 @@ class PresenceFelicitationService
             "SELECT COUNT(*) FROM presences WHERE {$unitColumn} = ? AND date_presence = ? AND statut = 'present'",
             [$unitId, $date]
         );
-        if ($present < 1) {
+        return $this->notifyForPresentCount($unitType, $unitId, $date, $present, $actorId);
+    }
+
+    /**
+     * Évalue le nombre déclaré dans un rapport et notifie l'auteur ainsi que
+     * les responsables de la cible. Le journal reste distinct du pointage.
+     */
+    public function notifyAfterReport(
+        string $scopeType,
+        int $scopeId,
+        string $date,
+        int $present,
+        int $authorId,
+        int $reportId
+    ): ?array {
+        if (!in_array($scopeType, ['centre', 'bacenta'], true)) {
+            return null;
+        }
+
+        $unitType = 'rapport_' . $scopeType;
+        return $this->notifyForPresentCount($unitType, $scopeId, $date, $present, $authorId, $reportId);
+    }
+
+    private function notifyForPresentCount(
+        string $unitType,
+        int $unitId,
+        string $date,
+        int $present,
+        int $actorId,
+        ?int $reportId = null
+    ): ?array {
+        $enabled = (string) Query::value("SELECT valeur FROM rapport_settings WHERE cle = 'presence_felicitations_enabled'") === '1';
+        if (!$enabled || $present < 1) {
             return null;
         }
 
@@ -120,11 +151,18 @@ class PresenceFelicitationService
             'bacenta' => url('index.php', ['page' => 'bacentas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
             'basonta' => url('index.php', ['page' => 'basontas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
             'cult' => url('index.php', ['page' => 'cultes', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
+            'rapport_bacenta', 'rapport_centre' => url('index.php', ['page' => 'rapport', 'id' => $reportId]),
             default => url('index.php', ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date]),
         };
 
         $recipients = [$actorId];
-        $targetType = $unitType === 'bacenta' ? 'bacenta' : ($unitType === 'basonta' ? 'basonta' : ($unitType === 'cult' ? 'cult' : null));
+        $targetType = match ($unitType) {
+            'bacenta', 'rapport_bacenta' => 'bacenta',
+            'basonta' => 'basonta',
+            'cult' => 'cult',
+            'rapport_centre' => 'center',
+            default => null,
+        };
         if ($targetType !== null) {
             $rows = Query::all(
                 "SELECT user_id FROM responsibilities WHERE responsibility_type = 'manager' AND target_type = ? AND target_id = ?",
@@ -133,7 +171,7 @@ class PresenceFelicitationService
             foreach ($rows as $row) {
                 $recipients[] = (int) $row['user_id'];
             }
-            if ($unitType === 'bacenta') {
+            if (in_array($unitType, ['bacenta', 'rapport_bacenta'], true)) {
                 $centreId = (int) Query::value('SELECT centre_id FROM bacentas WHERE id = ?', [$unitId]);
                 if ($centreId > 0) {
                     $rows = Query::all(

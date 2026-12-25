@@ -28,6 +28,7 @@ class RapportJourService
     private NotificationService $notifications;
     private MailService $mail;
     private RapportOccurrenceService $occurrences;
+    private PresenceFelicitationService $presenceFelicitations;
 
     public function __construct(
         ?RapportJourRepository $repo = null,
@@ -38,7 +39,8 @@ class RapportJourService
         ?BacentaRepository $bacentas = null,
         ?NotificationService $notifications = null,
         ?MailService $mail = null,
-        ?RapportOccurrenceService $occurrences = null
+        ?RapportOccurrenceService $occurrences = null,
+        ?PresenceFelicitationService $presenceFelicitations = null
     ) {
         $this->repo = $repo ?? new RapportJourRepository();
         $this->resp = $resp ?? new ResponsibilityRepository();
@@ -49,6 +51,7 @@ class RapportJourService
         $this->notifications = $notifications ?? new NotificationService();
         $this->mail = $mail ?? new MailService();
         $this->occurrences = $occurrences ?? new RapportOccurrenceService();
+        $this->presenceFelicitations = $presenceFelicitations ?? new PresenceFelicitationService();
     }
 
     public function report(int $id): ?array
@@ -235,6 +238,22 @@ class RapportJourService
         // retrouve $existing non-null et n'entre jamais dans ce bloc.
         if ($existing === null) {
             $this->notifyAdminsOfNewReport($id, $userId, $centreId, $bacentaIdRaw, $date);
+        }
+
+        try {
+            $this->presenceFelicitations->notifyAfterReport(
+                $scopeType,
+                $scopeId,
+                $date,
+                (int) $clean['nb_presents'],
+                (int) $data['auteur_id'],
+                $id
+            );
+        } catch (\Throwable $e) {
+            Logger::error('Erreur notification de félicitations du rapport journalier', [
+                'report_id' => $id,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         return ['ok' => true, 'errors' => [], 'id' => $id];
