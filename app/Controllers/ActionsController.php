@@ -1011,7 +1011,7 @@ class ActionsController extends Controller
 
             case 'presence_felicitation_toggle': {
                 $user = $this->requireAdmin();
-                rapport_settings_repository()->set('presence_felicitations_enabled', isset($_POST['enabled']) ? '1' : '0');
+                (new \App\Repositories\RapportSettingsRepository())->set('presence_felicitations_enabled', isset($_POST['enabled']) ? '1' : '0');
                 rapport_audit_repository()->log('presence_felicitation_toggle', 'presence_felicitation', null, 'Activation des félicitations de présence mise à jour.', (int) $user['id']);
                 $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Paramètres des félicitations de présence enregistrés.']);
                 break;
