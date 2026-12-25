@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services;
+
+use App\Core\Query;
+
+/**
+ * Félicitations automatiques basées sur le nombre de présents à un pointage.
+ * Une seule notification est émise par unité et date, même si le pointage
+ * est ensuite modifié ou soumis plusieurs fois.
+ */
+class PresenceFelicitationService
+{
+    public function allRules(): array
+    {
+        return Query::all('SELECT * FROM presence_felicitation_rules ORDER BY min_present ASC, id ASC');
+    }
+
+    public function saveRule(array $data, ?int $id, int $actorId): array
+    {
+        $min = filter_var($data['min_present'] ?? null, FILTER_VALIDATE_INT);
+        $maxRaw = trim((string) ($data['max_present'] ?? ''));
+        $max = $maxRaw === '' ? null : filter_var($maxRaw, FILTER_VALIDATE_INT);
+        $label = trim((string) ($data['label'] ?? ''));
+        $message = trim((string) ($data['message_template'] ?? ''));
+
+        if ($min === false || $min < 0 || ($max !== null && ($max === false || $max < $min))) {
+            return ['Le seuil doit être un nombre positif et le maximum doit être supérieur ou égal au minimum.'];
+        }
+        if ($label === '' || $message === '') {
+            return ['Le libellé et le message sont obligatoires.'];
+        }
+
+        $rules = $this->allRules();
+        foreach ($rules as $rule) {
+            if ($id !== null && (int) $rule['id'] === $id) {
+                continue;
+            }
+            $otherMin = (int) $rule['min_present'];
+            $otherMax = $rule['max_present'] === null ? PHP_INT_MAX : (int) $rule['max_present'];
+            $thisMax = $max === null ? PHP_INT_MAX : $max;
+            if ($min <= $otherMax && $otherMin <= $thisMax) {
+                return ['Ce seuil chevauche déjà un autre niveau du barème.'];
+            }
+        }
+
+        $values = [$min, $max, mb_substr($label, 0, 80), mb_substr($message, 0, 500), !empty($data['is_active']) ? 1 : 0];
+        if ($id !== null && $id > 0) {
+            Query::run('UPDATE presence_felicitation_rules SET min_present = ?, max_present = ?, label = ?, message_template = ?, is_active = ?, updated_at = NOW() WHERE id = ?', [...$values, $id]);
+        } else {
+            Query::run('INSERT INTO presence_felicitation_rules (min_present, max_present, label, message_template, is_active, created_by) VALUES (?, ?, ?, ?, ?, ?)', [...$values, $actorId]);
+        }
+        return [];
+    }
+
+    public function deleteRule(int $id): void
+    {
+        Query::run('DELETE FROM presence_felicitation_rules WHERE id = ?', [$id]);
+    }
+
+    /**
+     * Évalue le pointage enregistré et notifie l'auteur ainsi que les
+     * responsables de l'unité. Le log unique empêche les doublons.
+     */
+    public function notifyAfterPointage(string $unitType, int $unitId, string $date, array $rawStatuses, int $actorId): ?array
+    {
+        $enabled = (string) Query::value("SELECT valeur FROM rapport_settings WHERE cle = 'presence_felicitations_enabled'") === '1';
+        if (!$enabled || !in_array($unitType, ['bacenta', 'basonta', 'cult', 'evenement'], true)) {
+            return null;
+        }
+
+        $present = 0;
+        foreach ($rawStatuses as $status) {
+            if ((string) $status === 'present') {
+                $present++;
+            }
+        }
+        if ($present < 1) {
+            return null;
+        }
+
+        $rule = Query::one(
+            'SELECT * FROM presence_felicitation_rules
+              WHERE is_active = 1 AND min_present <= ?
+                AND (max_present IS NULL OR max_present >= ?)
+              ORDER BY min_present DESC, id DESC LIMIT 1',
+            [$present, $present]
+        );
+        if (!$rule) {
+            return null;
+        }
+
+        $already = (int) Query::value(
+            'SELECT COUNT(*) FROM presence_felicitation_logs WHERE unit_type = ? AND unit_id = ? AND attendance_date = ?',
+            [$unitType, $unitId, $date]
+        );
+        if ($already > 0) {
+            return null;
+        }
+
+        $link = match ($unitType) {
+            'bacenta' => url('index.php', ['page' => 'bacentas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
+            'basonta' => url('index.php', ['page' => 'basontas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
+            'cult' => url('index.php', ['page' => 'cultes', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
+            default => url('index.php', ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date]),
+        };
+
+        $recipients = [$actorId];
+        $targetType = $unitType === 'bacenta' ? 'bacenta' : ($unitType === 'basonta' ? 'basonta' : ($unitType === 'cult' ? 'cult' : null));
+        if ($targetType !== null) {
+            $rows = Query::all(
+                "SELECT user_id FROM responsibilities WHERE responsibility_type = 'manager' AND target_type = ? AND target_id = ?",
+                [$targetType, $unitId]
+            );
+            foreach ($rows as $row) {
+                $recipients[] = (int) $row['user_id'];
+            }
+            if ($unitType === 'bacenta') {
+                $centreId = (int) Query::value('SELECT centre_id FROM bacentas WHERE id = ?', [$unitId]);
+                if ($centreId > 0) {
+                    $rows = Query::all(
+                        "SELECT user_id FROM responsibilities WHERE responsibility_type = 'manager' AND target_type = 'center' AND target_id = ?",
+                        [$centreId]
+                    );
+                    foreach ($rows as $row) {
+                        $recipients[] = (int) $row['user_id'];
+                    }
+                }
+            }
+        }
+
+        $message = str_replace(
+            ['{nombre}', '{presents}', '{date}'],
+            [(string) $rule['label'], (string) $present, date('d/m/Y', strtotime($date))],
+            (string) $rule['message_template']
+        );
+        $title = 'Félicitations — ' . (string) $rule['label'];
+        $notification = new NotificationService();
+        foreach (array_unique(array_filter($recipients)) as $recipientId) {
+            $notification->notify((int) $recipientId, 'presence_felicitation', $title, $message, $link);
+        }
+
+        Query::run(
+            'INSERT IGNORE INTO presence_felicitation_logs (unit_type, unit_id, attendance_date, present_count, rule_id, message_snapshot) VALUES (?, ?, ?, ?, ?, ?)',
+            [$unitType, $unitId, $date, $present, (int) $rule['id'], $message]
+        );
+
+        return ['present' => $present, 'rule' => $rule, 'message' => $message];
+    }
+}
