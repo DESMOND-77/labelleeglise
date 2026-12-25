@@ -142,8 +142,8 @@ class PresenceFelicitationService
         }
 
         $message = str_replace(
-            ['{nombre}', '{presents}', '{date}'],
-            [(string) $rule['label'], (string) $present, date('d/m/Y', strtotime($date))],
+            ['{nombre}', '{niveau}', '{presents}', '{date}'],
+            [(string) $rule['label'], (string) $rule['label'], (string) $present, date('d/m/Y', strtotime($date))],
             (string) $rule['message_template']
         );
         $title = 'Félicitations — ' . (string) $rule['label'];
