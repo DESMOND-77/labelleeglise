@@ -227,30 +227,26 @@ class RapportOccurrenceRepository
         // ultérieures du rapport ne modifient ni l'horodatage ni l'auteur
         // initial ; seul le crédit peut encore être attribué à un
         // responsable si personne n'a encore été crédité).
-        // PDO utilise les préparations natives (ATTR_EMULATE_PREPARES=false) :
-        // chaque occurrence d'un paramètre nommé doit donc avoir son propre nom.
         $st = $pdo->prepare(
             "UPDATE rapport_occurrences o
                 LEFT JOIN rapport_occurrence_responsables r
-                  ON r.occurrence_id = o.id AND r.user_id = :author_join
+                  ON r.occurrence_id = o.id AND r.user_id = :author
                 SET o.submitted_report_id  = :rid,
-                    o.submitted_by_user_id = COALESCE(o.submitted_by_user_id, :author_submitter),
+                    o.submitted_by_user_id = COALESCE(o.submitted_by_user_id, :author),
                     o.submitted_at         = COALESCE(o.submitted_at, :submitted_at),
                     o.status               = IF(o.submitted_at IS NULL, :status, o.status),
                     o.credited_user_id     = CASE
-                        WHEN o.credited_user_id IS NULL AND r.user_id IS NOT NULL THEN :author_credit
+                        WHEN o.credited_user_id IS NULL AND r.user_id IS NOT NULL THEN :author
                         ELSE o.credited_user_id
                     END
               WHERE o.id = :id AND o.status <> 'cancelled'"
         );
         $st->execute([
-            ':rid'               => $reportId,
-            ':author_join'       => $authorId,
-            ':author_submitter'  => $authorId,
-            ':author_credit'     => $authorId,
-            ':submitted_at'      => $submittedAt,
-            ':status'            => $status,
-            ':id'                => $occId,
+            ':rid'          => $reportId,
+            ':author'       => $authorId,
+            ':submitted_at' => $submittedAt,
+            ':status'       => $status,
+            ':id'           => $occId,
         ]);
 
         // Étape 2 : statuts individuels (credited / filled_by_other).
