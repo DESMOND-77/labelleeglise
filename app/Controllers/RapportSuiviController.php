@@ -374,7 +374,7 @@ class RapportSuiviController extends Controller
         $occ = rapport_occurrence_repository();
         $settings = rapport_settings_service()->all();
         $rules = rapport_scoring_service()->allRules();
-        $presenceRules = (new \\App\\Services\\PresenceFelicitationService())->allRules();
+        $presenceRules = (new \App\Services\PresenceFelicitationService())->allRules();
         $weekDays = WEEK_DAYS;
         $centresCalendar = $occ->allCentresCalendar();
         $bacentasCalendar = $occ->allBacentasCalendar();
