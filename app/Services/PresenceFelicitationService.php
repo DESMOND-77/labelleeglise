@@ -92,11 +92,13 @@ class PresenceFelicitationService
             return null;
         }
 
-        $already = (int) Query::value(
-            'SELECT COUNT(*) FROM presence_felicitation_logs WHERE unit_type = ? AND unit_id = ? AND attendance_date = ?',
-            [$unitType, $unitId, $date]
+        // INSERT IGNORE avec clé unique : le premier traitement gagne même
+        // si deux soumissions concurrentes arrivent presque simultanément.
+        $claimed = Query::run(
+            'INSERT IGNORE INTO presence_felicitation_logs (unit_type, unit_id, attendance_date, present_count, rule_id, message_snapshot) VALUES (?, ?, ?, ?, ?, ?)',
+            [$unitType, $unitId, $date, $present, (int) $rule['id'], (string) $rule['message_template']]
         );
-        if ($already > 0) {
+        if ($claimed <= 0) {
             return null;
         }
 
@@ -143,8 +145,8 @@ class PresenceFelicitationService
         }
 
         Query::run(
-            'INSERT IGNORE INTO presence_felicitation_logs (unit_type, unit_id, attendance_date, present_count, rule_id, message_snapshot) VALUES (?, ?, ?, ?, ?, ?)',
-            [$unitType, $unitId, $date, $present, (int) $rule['id'], $message]
+            'UPDATE presence_felicitation_logs SET message_snapshot = ? WHERE unit_type = ? AND unit_id = ? AND attendance_date = ?',
+            [$message, $unitType, $unitId, $date]
         );
 
         return ['present' => $present, 'rule' => $rule, 'message' => $message];
