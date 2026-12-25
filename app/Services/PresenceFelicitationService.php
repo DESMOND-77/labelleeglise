@@ -79,12 +79,18 @@ class PresenceFelicitationService
             return null;
         }
 
-        $present = 0;
-        foreach ($rawStatuses as $status) {
-            if ((string) $status === 'present') {
-                $present++;
-            }
-        }
+        // Le nombre est relu en base après le pointage : les identifiants
+        // ou statuts falsifiés dans POST ne peuvent pas gonfler le résultat.
+        $unitColumn = match ($unitType) {
+            'bacenta' => 'bacenta_id',
+            'basonta' => 'basonta_id',
+            'cult' => 'culte_id',
+            'evenement' => 'evenement_id',
+        };
+        $present = (int) Query::value(
+            "SELECT COUNT(*) FROM presences WHERE {$unitColumn} = ? AND date_presence = ? AND statut = 'present'",
+            [$unitId, $date]
+        );
         if ($present < 1) {
             return null;
         }
