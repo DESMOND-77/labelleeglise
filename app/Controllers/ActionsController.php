@@ -1022,7 +1022,11 @@ class ActionsController extends Controller
                 $ruleId = (int) ($_POST['rule_id'] ?? 0);
                 $errors = (new \App\Services\PresenceFelicitationService())->saveRule($_POST, $ruleId > 0 ? $ruleId : null, (int) $user['id']);
                 if ($errors !== []) {
-                    $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => implode(' ', $errors)]);
+                    $params = ['page' => 'rapport_parametres', 'error' => implode(' ', $errors)];
+                    if ($ruleId > 0) {
+                        $params['edit_presence_rule'] = $ruleId;
+                    }
+                    $this->redirect('index.php', $params);
                 }
                 rapport_audit_repository()->log('presence_felicitation_rule_save', 'presence_felicitation_rule', null, 'Seuil de félicitations de présence enregistré.', (int) $user['id']);
                 $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence enregistré.']);
