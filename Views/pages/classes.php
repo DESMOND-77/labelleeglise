@@ -6,6 +6,7 @@ $val = fn($k, $d = '') => h($old[$k] ?? ($e[$k] ?? $d));
 <div class="section-toolbar">
   <div><h2><?= h(SECTION_LABELS['classes']) ?></h2><div class="sub">Cursus de discipleship proposés après le culte</div></div>
 </div>
+<?php if (!empty($saved)): ?><div class="alert alert-success" role="status"><?= h($saved) ?></div><?php endif; ?>
 
 <form method="post" action="index.php" class="form-card classe-form">
   <input type="hidden" name="action" value="save_classe">

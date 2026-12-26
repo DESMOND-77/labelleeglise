@@ -839,7 +839,7 @@ class ActionsController extends Controller
                     )));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'agenda']);
+                $this->redirect('index.php', ['page' => 'agenda', 'saved' => 'Événement enregistré.']);
                 break;
             }
 
@@ -858,7 +858,7 @@ class ActionsController extends Controller
                     )));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'agenda']);
+                $this->redirect('index.php', ['page' => 'agenda', 'saved' => 'Anniversaire enregistré.']);
                 break;
             }
 
@@ -903,10 +903,10 @@ class ActionsController extends Controller
                     return;
                 }
                 $retour = trim((string) ($_POST['retour'] ?? ''));
-                if (in_array($retour, ['rapports', 'rapport_suivi', 'rapport_dashboard'], true)) {
-                    $this->redirect('index.php', ['page' => $retour, 'saved' => 'Rapport enregistré.']);
+                if (!in_array($retour, ['rapports', 'rapport_suivi', 'rapport_dashboard'], true)) {
+                    $retour = 'rapports';
                 }
-                $this->redirect('index.php', ['page' => 'rapport', 'id' => $res['id']]);
+                $this->redirect('index.php', ['page' => $retour, 'saved' => 'Rapport enregistré.']);
                 break;
             }
 
@@ -1217,7 +1217,7 @@ class ActionsController extends Controller
                     ]));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'classes']);
+                $this->redirect('index.php', ['page' => 'classes', 'saved' => 'Classe enregistrée.']);
                 break;
             }
 
@@ -1292,7 +1292,7 @@ class ActionsController extends Controller
                     ]));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'budgetBus', 'annee' => $year]);
+                $this->redirect('index.php', ['page' => 'budgetBus', 'annee' => $year, 'saved' => 'Mouvement enregistré.']);
                 break;
             }
 

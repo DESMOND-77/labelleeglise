@@ -14,6 +14,7 @@ $yearsOpt = range((int) date('Y') + 1, (int) date('Y') - 5);
 <div class="section-toolbar">
   <div><h2><?= h(SECTION_LABELS['budgetBus']) ?></h2><div class="sub">Sommes retirées / collectées par centre pour le bus du dimanche</div></div>
 </div>
+<?php if (!empty($saved)): ?><div class="alert alert-success" role="status"><?= h($saved) ?></div><?php endif; ?>
 
 <form method="get" action="index.php" class="bus-filters">
   <input type="hidden" name="page" value="budgetBus">
