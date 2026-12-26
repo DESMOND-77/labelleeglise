@@ -51,7 +51,7 @@ class RapportJourService
         $this->notifications = $notifications ?? new NotificationService();
         $this->mail = $mail ?? new MailService();
         $this->occurrences = $occurrences ?? new RapportOccurrenceService();
-        $this->presenceFelicitations = $presenceFelicitations ?? new PresenceFelicitationService();
+        $this->presenceFelicitations = $presenceFelicitations ?? new PresenceFelicitationService($this->users, $this->mail);
     }
 
     public function report(int $id): ?array

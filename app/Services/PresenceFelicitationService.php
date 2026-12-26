@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Core\Logger;
 use App\Core\Query;
+use App\Repositories\UserRepository;
 
 /**
  * Félicitations automatiques basées sur le nombre de présents à un pointage.
@@ -13,6 +15,20 @@ use App\Core\Query;
  */
 class PresenceFelicitationService
 {
+    private UserRepository $users;
+    private MailService $mail;
+    private NotificationService $notifications;
+
+    public function __construct(
+        ?UserRepository $users = null,
+        ?MailService $mail = null,
+        ?NotificationService $notifications = null
+    ) {
+        $this->users = $users ?? new UserRepository();
+        $this->mail = $mail ?? new MailService();
+        $this->notifications = $notifications ?? new NotificationService();
+    }
+
     public function allRules(): array
     {
         return Query::all('SELECT * FROM presence_felicitation_rules ORDER BY min_present ASC, id ASC');
@@ -147,15 +163,16 @@ class PresenceFelicitationService
             return null;
         }
 
-        $link = match ($unitType) {
-            'bacenta' => url('index.php', ['page' => 'bacentas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
-            'basonta' => url('index.php', ['page' => 'basontas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
-            'cult' => url('index.php', ['page' => 'cultes', 'id' => $unitId, 'tab' => 'presences', 'date' => $date]),
-            'rapport_bacenta', 'rapport_centre' => url('index.php', ['page' => 'rapport', 'id' => $reportId]),
-            default => url('index.php', ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date]),
+        $targetParams = match ($unitType) {
+            'bacenta' => ['page' => 'bacentas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date],
+            'basonta' => ['page' => 'basontas', 'id' => $unitId, 'tab' => 'presences', 'date' => $date],
+            'cult' => ['page' => 'cultes', 'id' => $unitId, 'tab' => 'presences', 'date' => $date],
+            'rapport_bacenta', 'rapport_centre' => ['page' => 'rapport', 'id' => $reportId],
+            default => ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date],
         };
+        $link = url('index.php', $targetParams);
+        $emailLink = $this->mail->buildUrl('index.php', $targetParams);
 
-        $recipients = [$actorId];
         $targetType = match ($unitType) {
             'bacenta', 'rapport_bacenta' => 'bacenta',
             'basonta' => 'basonta',
@@ -163,6 +180,7 @@ class PresenceFelicitationService
             'rapport_centre' => 'center',
             default => null,
         };
+        $recipients = $targetType === null ? [$actorId] : [];
         if ($targetType !== null) {
             $rows = Query::all(
                 "SELECT user_id FROM responsibilities WHERE responsibility_type = 'manager' AND target_type = ? AND target_id = ?",
@@ -170,18 +188,6 @@ class PresenceFelicitationService
             );
             foreach ($rows as $row) {
                 $recipients[] = (int) $row['user_id'];
-            }
-            if (in_array($unitType, ['bacenta', 'rapport_bacenta'], true)) {
-                $centreId = (int) Query::value('SELECT centre_id FROM bacentas WHERE id = ?', [$unitId]);
-                if ($centreId > 0) {
-                    $rows = Query::all(
-                        "SELECT user_id FROM responsibilities WHERE responsibility_type = 'manager' AND target_type = 'center' AND target_id = ?",
-                        [$centreId]
-                    );
-                    foreach ($rows as $row) {
-                        $recipients[] = (int) $row['user_id'];
-                    }
-                }
             }
         }
 
@@ -191,9 +197,32 @@ class PresenceFelicitationService
             (string) $rule['message_template']
         );
         $title = 'Félicitations — ' . (string) $rule['label'];
-        $notification = new NotificationService();
-        foreach (array_unique(array_filter($recipients)) as $recipientId) {
-            $notification->notify((int) $recipientId, 'presence_felicitation', $title, $message, $link);
+        $recipientIds = array_unique(array_filter($recipients));
+        $context = [
+            'label' => (string) $rule['label'],
+            'message' => $message,
+            'present' => $present,
+            'date' => date('d/m/Y', strtotime($date)),
+        ];
+        foreach ($recipientIds as $recipientId) {
+            $recipientId = (int) $recipientId;
+            $this->notifications->notify($recipientId, 'presence_felicitation', $title, $message, $link);
+
+            $user = $this->users->find($recipientId);
+            $email = trim((string) ($user['email'] ?? ''));
+            if (!$user || !filter_var($email, FILTER_VALIDATE_EMAIL)
+                || str_ends_with(strtolower($email), '@' . UserRepository::PROSPECT_DOMAIN)) {
+                continue;
+            }
+
+            try {
+                $this->mail->sendPresenceFelicitation($user, $context, $emailLink);
+            } catch (\Throwable $e) {
+                Logger::error('Erreur envoi email de félicitations de présence', [
+                    'user_id' => $recipientId,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         Query::run(
