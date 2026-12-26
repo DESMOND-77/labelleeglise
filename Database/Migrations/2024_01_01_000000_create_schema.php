@@ -1238,6 +1238,53 @@ function up(): void
         CONSTRAINT fk_pwa_sync_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
 
+
+    // ---- 22. Félicitations liées au pointage des présences ----
+    $pdo->exec("CREATE TABLE IF NOT EXISTS presence_felicitation_rules (
+        id INT NOT NULL AUTO_INCREMENT,
+        min_present INT NOT NULL,
+        max_present INT NULL,
+        label VARCHAR(80) NOT NULL,
+        message_template VARCHAR(500) NOT NULL,
+        is_active TINYINT(1) NOT NULL DEFAULT 1,
+        created_by INT NULL,
+        created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        KEY idx_presence_felicitation_range (is_active, min_present, max_present),
+        CONSTRAINT fk_presence_felicitation_creator FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS presence_felicitation_logs (
+        id INT NOT NULL AUTO_INCREMENT,
+        unit_type VARCHAR(20) NOT NULL,
+        unit_id INT NOT NULL,
+        attendance_date DATE NOT NULL,
+        present_count INT NOT NULL,
+        rule_id INT NULL,
+        message_snapshot VARCHAR(500) NOT NULL,
+        created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uniq_presence_felicitation (unit_type, unit_id, attendance_date),
+        CONSTRAINT fk_presence_felicitation_rule FOREIGN KEY (rule_id) REFERENCES presence_felicitation_rules(id) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+
+    $presenceRuleCount = (int) $pdo->query('SELECT COUNT(*) FROM presence_felicitation_rules')->fetchColumn();
+    if ($presenceRuleCount === 0) {
+        $defaults = [
+            [1, 9, 'Encourageant', 'Merci pour votre engagement ! Vous étiez {presents} présent(s) le {date}.'],
+            [10, 19, 'Belle mobilisation', 'Bravo ! Votre réunion a rassemblé {presents} personnes le {date}.'],
+            [20, 39, 'Grande mobilisation', 'Félicitations pour cette belle mobilisation de {presents} personnes le {date} !'],
+            [40, null, 'Mobilisation exceptionnelle', 'Quelle belle mobilisation ! {presents} personnes présentes le {date}. Félicitations !'],
+        ];
+        $stmt = $pdo->prepare('INSERT INTO presence_felicitation_rules (min_present, max_present, label, message_template) VALUES (?, ?, ?, ?)');
+        foreach ($defaults as $row) {
+            $stmt->execute($row);
+        }
+    }
+
+    $pdo->prepare('INSERT IGNORE INTO rapport_settings (cle, valeur) VALUES (?, ?)')->execute(['presence_felicitations_enabled', '1']);
+
 }
 
 /** Vérifie si une colonne existe déjà (idempotence des ALTER TABLE). */
@@ -1268,7 +1315,7 @@ function index_exists(\PDO $pdo, string $table, string $index): bool
 function down(): void
 {
     $pdo = Database::connection();
-    $tables = ['pwa_sync_operations', 'rapport_audit_logs', 'rapport_scoring_results', 'rapport_scoring_rules', 'rapport_reminder_logs', 'rapport_occurrence_responsables', 'rapport_occurrences', 'rapport_settings', 'suivi_hebdo_observations', 'nouveaux_membres_attributions', 'nouveaux_membres', 'faq_publique', 'site_settings', 'centre_horaires', 'responsibilities', 'notifications', 'users_basontas', 'presences', 'evenements', 'anniversaires', 'rapports_jour', 'bus_budget', 'classe_inscrits', 'classes', 'offrandes', 'visites', 'suivi_hebdo', 'dimes',
+    $tables = ['pwa_sync_operations', 'presence_felicitation_logs', 'presence_felicitation_rules', 'rapport_audit_logs', 'rapport_scoring_results', 'rapport_scoring_rules', 'rapport_reminder_logs', 'rapport_occurrence_responsables', 'rapport_occurrences', 'rapport_settings', 'suivi_hebdo_observations', 'nouveaux_membres_attributions', 'nouveaux_membres', 'faq_publique', 'site_settings', 'centre_horaires', 'responsibilities', 'notifications', 'users_basontas', 'presences', 'evenements', 'anniversaires', 'rapports_jour', 'bus_budget', 'classe_inscrits', 'classes', 'offrandes', 'visites', 'suivi_hebdo', 'dimes',
                'examens', 'veillees', 'cultes', 'basontas', 'bacentas', 'users',
                'centres_presentation', 'equipe', 'presentation', 'centres',
                'album_photos', 'albums'];

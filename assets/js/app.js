@@ -246,6 +246,55 @@ data: [charts.doughnut.present, charts.doughnut.absent, charts.doughnut.none],
     });
   }
 
+  function formCancelUrl() {
+    var current = new URL(window.location.href);
+    var page = current.searchParams.get("page") || "";
+
+    if (page === "rapport") {
+      var retour = current.searchParams.get("retour");
+      var allowed = ["rapports", "rapport_suivi", "rapport_dashboard"];
+      return "index.php?page=" + (allowed.indexOf(retour) !== -1 ? retour : "rapports");
+    }
+    if (page === "register") return "index.php?page=login";
+    if (page === "login") return "index.php?page=eglise";
+    if (page === "site_public" && current.searchParams.get("tab") === "centre") {
+      current.searchParams.set("tab", "centres");
+    }
+
+    ["form", "id", "edit", "edit_rule", "edit_presence_rule", "error", "saved", "form_saved"].forEach(function (key) {
+      current.searchParams.delete(key);
+    });
+    return current.pathname + current.search + current.hash;
+  }
+
+  function initFormActions() {
+    document.querySelectorAll('form[method="post"]').forEach(function (form) {
+      var hasCancel = Array.prototype.some.call(form.querySelectorAll("a"), function (link) {
+        return /^annuler\b/i.test(link.textContent.trim());
+      });
+      if (form.closest("td") || form.matches(".form-inline, .inline-form, .inline-add-form") || hasCancel) {
+        return;
+      }
+      if (!form.querySelector('button:not([type]), button[type="submit"], input[type="submit"]')
+          || !form.querySelector('input:not([type="hidden"]), select, textarea')) {
+        return;
+      }
+
+      var cancel = document.createElement("a");
+      cancel.className = "btn btn-outline";
+      cancel.href = formCancelUrl();
+      cancel.textContent = "Annuler";
+
+      var actions = form.querySelector(".modal-actions, .form-actions");
+      if (!actions) {
+        actions = document.createElement("div");
+        actions.className = "modal-actions";
+        form.appendChild(actions);
+      }
+      actions.insertBefore(cancel, actions.firstChild);
+    });
+  }
+
   /* ---------------- Sélecteurs de date à envoi automatique ----------------
      <input type="date|month" data-autosubmit> envoie son formulaire (GET) quand la date est
      complète. Chrome émet `change` à chaque état intermédiaire valide pendant la frappe
@@ -505,6 +554,7 @@ data: [charts.doughnut.present, charts.doughnut.absent, charts.doughnut.none],
     initCharts();
     initCarousel();
     initConfirms();
+    initFormActions();
     initBusBalance();
     initMenuToggle();
     initNavGroups();

@@ -65,6 +65,7 @@ $renderPanel = static function (array $detail) {
     <a class="btn btn-outline" href="<?= h(url('index.php', ['page' => 'agenda'])) ?>">Aujourd'hui</a>
   </form>
 </div>
+<?php if (!empty($saved)): ?><div class="alert alert-success" role="status"><?= h($saved) ?></div><?php endif; ?>
 
 <div class="agenda-layout">
   <div class="agenda-cal">

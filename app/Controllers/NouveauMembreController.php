@@ -84,6 +84,23 @@ class NouveauMembreController extends Controller
         }
         $isAdmin = ($user['role'] ?? '') === 'admin';
 
+        // ?historique=1 : ajout direct d'un ancien membre à la liste générale.
+        if ((int) (Request::get('historique') ?? 0) === 1) {
+            $allUsers = Query::all('SELECT id, prenom, nom FROM users ORDER BY prenom, nom');
+            $userOptions = '';
+            foreach ($allUsers as $u) {
+                $userOptions .= '<option value="' . (int) $u['id'] . '">' . h(full_name($u)) . '</option>';
+            }
+            render_page('Ajouter un ancien membre', view('pages/forms/nouveau_membre', [
+                'bacentas' => get_bacentas(),
+                'userOptions' => $userOptions,
+                'akwabaOptions' => $userOptions,
+                'csrf' => csrf_field(),
+                'historical' => true,
+            ]));
+            return;
+        }
+
         // ?form=1 : formulaire d'ajout (pas de dossier existant).
         if ((int) (Request::get('form') ?? 0) === 1) {
             // Mêmes options "Invité par" / "Reçu par" que le formulaire membre

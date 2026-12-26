@@ -260,6 +260,12 @@
       if (!draft || !draft.payload) {
         return null;
       }
+      // L'empreinte de base change après un enregistrement serveur réussi.
+      // En cas d'erreur, elle reste identique : le brouillon est conservé.
+      if (draft.baseFingerprint && meta.baseFingerprint
+          && draft.baseFingerprint !== meta.baseFingerprint) {
+        return outbox().removeDraft(draft.draft_id).then(function () { return null; });
+      }
       var banner = document.createElement('div');
       banner.className = 'pwa-restore alert alert-info';
       banner.setAttribute('role', 'status');
@@ -369,7 +375,6 @@
           // Flux en ligne inchangé (plan §3.3). Le brouillon local devient
           // inutile ; le Service Worker capture la saisie si le réseau tombe.
           if (outbox()) {
-            outbox().removeDraft(outbox().scopeOf() + ':' + formKey).catch(function () { return null; });
             // Marqueur de compte pour le Service Worker : si le réseau tombe
             // pendant cet envoi, la saisie capturée sera rattachée au bon
             // compte (jamais à la file d'un autre utilisateur - plan §5.3).

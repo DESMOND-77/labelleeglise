@@ -557,6 +557,23 @@ class ActionsController extends Controller
 
             /* ---------- CRUD membre (users) ---------- */
 
+            case 'delete_member_from_general': {
+                $actor = $this->requireAdmin();
+                $memberId = (int) ($_POST['member_id'] ?? 0);
+                if ($memberId <= 0 || $memberId === (int) $actor['id']) {
+                    $this->redirect('index.php', ['page' => 'generale', 'error' => 'Membre invalide ou suppression de votre propre compte interdite.']);
+                }
+                $member = get_user($memberId);
+                if (!$member) {
+                    $this->redirect('index.php', ['page' => 'generale']);
+                }
+                // UserRepository::delete protège le dernier administrateur et
+                // supprime le compte ainsi que ses relations selon les FK.
+                _repo(\App\Repositories\UserRepository::class)->delete($memberId);
+                $this->redirect('index.php', ['page' => 'generale', 'saved' => 'Membre et compte associé supprimés.']);
+                break;
+            }
+
             case 'save_membre': {
                 $user = $this->requireUser();
                 $id = (int) ($_POST['id'] ?? 0);
@@ -778,6 +795,18 @@ class ActionsController extends Controller
                     $raw[(int) $uid] = (string) $st;
                 }
                 save_unit_presence($unitType, $unitId, $date, $raw, $allowed);
+                try {
+                    (new \App\Services\PresenceFelicitationService())->notifyAfterPointage(
+                        $unitType,
+                        $unitId,
+                        $date,
+                        $raw,
+                        (int) current_user()['id']
+                    );
+                } catch (\Throwable $e) {
+                    // Une notification ne doit jamais annuler un pointage déjà enregistré.
+                    error_log('Échec des félicitations de présence : ' . $e->getMessage());
+                }
                 if ($unitType === 'evenement') {
                     $this->redirect('index.php', ['page' => 'calendrier', 'evt' => $unitId, 'date' => $date]);
                 }
@@ -810,7 +839,7 @@ class ActionsController extends Controller
                     )));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'agenda']);
+                $this->redirect('index.php', ['page' => 'agenda', 'saved' => 'Événement enregistré.']);
                 break;
             }
 
@@ -829,7 +858,7 @@ class ActionsController extends Controller
                     )));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'agenda']);
+                $this->redirect('index.php', ['page' => 'agenda', 'saved' => 'Anniversaire enregistré.']);
                 break;
             }
 
@@ -874,10 +903,10 @@ class ActionsController extends Controller
                     return;
                 }
                 $retour = trim((string) ($_POST['retour'] ?? ''));
-                if (in_array($retour, ['rapports', 'rapport_suivi', 'rapport_dashboard'], true)) {
-                    $this->redirect('index.php', ['page' => $retour, 'saved' => 'Rapport enregistré.']);
+                if (!in_array($retour, ['rapports', 'rapport_suivi', 'rapport_dashboard'], true)) {
+                    $retour = 'rapports';
                 }
-                $this->redirect('index.php', ['page' => 'rapport', 'id' => $res['id']]);
+                $this->redirect('index.php', ['page' => $retour, 'saved' => 'Rapport enregistré.']);
                 break;
             }
 
@@ -980,6 +1009,42 @@ class ActionsController extends Controller
                 break;
             }
 
+            case 'presence_felicitation_toggle': {
+                $user = $this->requireAdmin();
+                (new \App\Repositories\RapportSettingsRepository())->set('presence_felicitations_enabled', isset($_POST['enabled']) ? '1' : '0');
+                rapport_audit_repository()->log('presence_felicitation_toggle', 'presence_felicitation', null, 'Activation des félicitations de présence mise à jour.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Paramètres des félicitations de présence enregistrés.']);
+                break;
+            }
+
+            case 'presence_felicitation_save': {
+                $user = $this->requireAdmin();
+                $ruleId = (int) ($_POST['rule_id'] ?? 0);
+                $errors = (new \App\Services\PresenceFelicitationService())->saveRule($_POST, $ruleId > 0 ? $ruleId : null, (int) $user['id']);
+                if ($errors !== []) {
+                    $params = ['page' => 'rapport_parametres', 'error' => implode(' ', $errors)];
+                    if ($ruleId > 0) {
+                        $params['edit_presence_rule'] = $ruleId;
+                    }
+                    $this->redirect('index.php', $params);
+                }
+                rapport_audit_repository()->log('presence_felicitation_rule_save', 'presence_felicitation_rule', null, 'Seuil de félicitations de présence enregistré.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence enregistré.']);
+                break;
+            }
+
+            case 'presence_felicitation_delete': {
+                $user = $this->requireAdmin();
+                $ruleId = (int) ($_POST['rule_id'] ?? 0);
+                if ($ruleId <= 0) {
+                    $this->redirect('index.php', ['page' => 'rapport_parametres', 'error' => 'Seuil invalide.']);
+                }
+                (new \App\Services\PresenceFelicitationService())->deleteRule($ruleId);
+                rapport_audit_repository()->log('presence_felicitation_rule_delete', 'presence_felicitation_rule', $ruleId, 'Seuil de félicitations de présence supprimé.', (int) $user['id']);
+                $this->redirect('index.php', ['page' => 'rapport_parametres', 'saved' => 'Seuil de présence supprimé.']);
+                break;
+            }
+
             case 'rapport_rules_save': {
                 $user = $this->requireAdmin();
                 $payload = [
@@ -1032,6 +1097,19 @@ class ActionsController extends Controller
             }
 
             /* ---------- Nouveaux membres ---------- */
+
+            case 'save_ancien_membre': {
+                $actor = $this->requireUser();
+                if (($actor['role'] ?? '') !== 'admin') {
+                    $this->deny();
+                }
+                $result = nouveau_membre_service()->registerHistorical($_POST);
+                if (empty($result['ok'])) {
+                    $this->redirect('index.php', ['page' => 'nouveau_membre', 'historique' => 1, 'error' => 1]);
+                }
+                $this->redirect('index.php', ['page' => 'generale', 'saved' => 'Ancien membre ajouté à la liste générale.']);
+                break;
+            }
 
             case 'save_nouveau_membre': {
                 $user = $this->requireUser();
@@ -1139,7 +1217,7 @@ class ActionsController extends Controller
                     ]));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'classes']);
+                $this->redirect('index.php', ['page' => 'classes', 'saved' => 'Classe enregistrée.']);
                 break;
             }
 
@@ -1214,7 +1292,7 @@ class ActionsController extends Controller
                     ]));
                     return;
                 }
-                $this->redirect('index.php', ['page' => 'budgetBus', 'annee' => $year]);
+                $this->redirect('index.php', ['page' => 'budgetBus', 'annee' => $year, 'saved' => 'Mouvement enregistré.']);
                 break;
             }
 

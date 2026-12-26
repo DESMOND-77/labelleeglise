@@ -22,9 +22,11 @@ class CalendrierController extends Controller
         if (!current_user()) {
             $this->redirect('index.php', ['page' => 'apropos']);
         }
+        $data = self::agendaViewData((string) (Request::get('ym') ?? ''), (string) (Request::get('date') ?? ''));
+        $data['saved'] = (string) (Request::get('saved') ?? '');
         render_page(
             SECTION_LABELS['agenda'],
-            view('pages/agenda', self::agendaViewData((string) (Request::get('ym') ?? ''), (string) (Request::get('date') ?? '')))
+            view('pages/agenda', $data)
         );
     }
 

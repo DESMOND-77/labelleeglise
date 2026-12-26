@@ -202,6 +202,23 @@ class MailService
         );
     }
 
+    /** Félicitations personnalisées envoyées après un rapport ou un pointage. */
+    public function sendPresenceFelicitation(array $user, array $context, string $targetUrl): bool
+    {
+        $html = View::render('emails/presence-felicitation', [
+            'user' => $user,
+            'context' => $context,
+            'targetUrl' => $targetUrl,
+            'appName' => defined('APP_NAME') ? APP_NAME : 'La Belle Église Intenationale Franceville',
+        ]);
+        return $this->send(
+            $user['email'],
+            trim(($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? '')),
+            'Félicitations — ' . (string) ($context['label'] ?? 'Belle mobilisation'),
+            $html
+        );
+    }
+
     /**
      * Rappel de rapport du jour (in-app délégué à NotificationService ; ici l'email).
      * Ne contient que : structure, date, heure limite, lien authentifié. JAMAIS de

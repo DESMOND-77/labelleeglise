@@ -184,13 +184,13 @@ $heure = $s('heure_limite_defaut');
               </span>
             </fieldset>
             <label>Début
-              <input type="time" name="heure_debut" value="<?= h((string) ($item['heure_debut'] ?? '')) ?>">
+              <input type="time" name="heure_debut" value="<?= h(substr((string) ($item['heure_debut'] ?? ''), 0, 5)) ?>">
             </label>
             <label>Fin
-              <input type="time" name="heure_fin" value="<?= h((string) ($item['heure_fin'] ?? '')) ?>">
+              <input type="time" name="heure_fin" value="<?= h(substr((string) ($item['heure_fin'] ?? ''), 0, 5)) ?>">
             </label>
             <label>Heure limite
-              <input type="time" name="heure_limite" value="<?= h((string) ($item['heure_limite'] ?? '')) ?>">
+              <input type="time" name="heure_limite" value="<?= h(substr((string) ($item['heure_limite'] ?? ''), 0, 5)) ?>">
               <small class="suivi-cell-sub">Vide = défaut global</small>
             </label>
             <button type="submit" class="btn btn-outline btn-sm"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
@@ -264,6 +264,47 @@ $heure = $s('heure_limite_defaut');
     <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> <?= $editRule ? 'Enregistrer l’échelon' : 'Ajouter l’échelon' ?></button>
     <?php if ($editRule): ?><a class="btn btn-outline" href="<?= h(url('index.php', ['page' => 'rapport_parametres'])) ?>">Annuler la modification</a><?php endif; ?>
   </div>
+</form>
+
+
+<h2 class="dash-section-title" style="margin-top:var(--space-6)"><i class="fa-solid fa-people-group"></i> Félicitations liées aux présences</h2>
+<p class="suivi-cell-sub">Les messages sont déclenchés après l'enregistrement du pointage. Variables disponibles dans les messages : <code>{presents}</code> et <code>{date}</code>. Une seule notification est envoyée par unité et par date.</p>
+<div class="form-card" style="margin-bottom:var(--space-4)">
+  <form method="post" action="index.php">
+    <input type="hidden" name="action" value="presence_felicitation_toggle">
+    <?= $csrf ?>
+    <label class="suivi-days-checkboxes"><span><input type="checkbox" name="enabled" value="1" <?= (string) ($settings['presence_felicitations_enabled'] ?? '1') === '1' ? 'checked' : '' ?>> Activer les félicitations automatiques liées aux présences</span></label>
+    <div class="modal-actions" style="justify-content:flex-start;margin-top:var(--space-3)"><button class="btn btn-primary" type="submit">Enregistrer</button></div>
+  </form>
+</div>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Seuil</th><th>Libellé</th><th>Message</th><th>État</th><th></th></tr></thead>
+    <tbody>
+      <?php foreach ($presenceRules as $pr): ?>
+        <tr>
+          <td><?= (int) $pr['min_present'] ?> à <?= $pr['max_present'] === null ? 'plus' : (int) $pr['max_present'] ?> présents</td>
+          <td><strong><?= h($pr['label']) ?></strong></td>
+          <td><?= h($pr['message_template']) ?></td>
+          <td><?= (int) $pr['is_active'] === 1 ? 'Actif' : 'Inactif' ?></td>
+          <td class="row-actions"><a class="btn btn-outline btn-sm" href="<?= h(url('index.php', ['page' => 'rapport_parametres', 'edit_presence_rule' => (int) $pr['id']])) ?>#presence-felicitation-form">Modifier</a><form method="post" action="index.php" onsubmit="return confirm('Supprimer ce seuil ?');"><input type="hidden" name="action" value="presence_felicitation_delete"><input type="hidden" name="rule_id" value="<?= (int) $pr['id'] ?>"><?= $csrf ?><button class="btn btn-outline btn-sm" type="submit">Supprimer</button></form></td>
+        </tr>
+      <?php endforeach; ?>
+    </tbody>
+  </table>
+</div>
+<form method="post" action="index.php" class="form-card" id="presence-felicitation-form" style="margin-top:var(--space-4)">
+  <input type="hidden" name="action" value="presence_felicitation_save">
+  <input type="hidden" name="rule_id" value="<?= $editPresenceRule ? (int) $editPresenceRule['id'] : 0 ?>"><?= $csrf ?>
+  <h3><?= $editPresenceRule ? 'Modifier le seuil « ' . h($editPresenceRule['label']) . ' »' : 'Ajouter un seuil de félicitations' ?></h3>
+  <div class="form-grid">
+    <label>Nombre minimal de présents<input type="number" name="min_present" min="0" required value="<?= h($editPresenceRule ? (string) $editPresenceRule['min_present'] : '') ?>"></label>
+    <label>Nombre maximal (laisser vide = sans limite)<input type="number" name="max_present" min="0" value="<?= h($editPresenceRule && $editPresenceRule['max_present'] !== null ? (string) $editPresenceRule['max_present'] : '') ?>"></label>
+    <label>Libellé<input type="text" name="label" maxlength="80" required value="<?= h($editPresenceRule ? (string) $editPresenceRule['label'] : '') ?>"></label>
+    <label>État<span><input type="checkbox" name="is_active" value="1" <?= (!$editPresenceRule || (int) $editPresenceRule['is_active'] === 1) ? 'checked' : '' ?>> Actif</span></label>
+    <label style="grid-column:1/-1">Message personnalisé<textarea name="message_template" maxlength="500" rows="2" required placeholder="Bravo ! {presents} personnes présentes le {date}."><?= h($editPresenceRule ? (string) $editPresenceRule['message_template'] : '') ?></textarea></label>
+  </div>
+  <div class="modal-actions" style="justify-content:flex-start;margin-top:var(--space-3)"><button class="btn btn-primary" type="submit"><?= $editPresenceRule ? 'Enregistrer les modifications' : 'Ajouter le seuil' ?></button><?php if ($editPresenceRule): ?><a class="btn btn-outline" href="<?= h(url('index.php', ['page' => 'rapport_parametres'])) ?>">Annuler</a><?php endif; ?></div>
 </form>
 
 <h2 class="dash-section-title" style="margin-top:var(--space-6)"><i class="fa-solid fa-bell-slash"></i> Rappels en échec</h2>

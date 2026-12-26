@@ -41,6 +41,7 @@ class ClasseController extends Controller
             'errors'     => [],
             'old'        => [],
             'csrf'       => csrf_field(),
+            'saved'      => (string) (Request::get('saved') ?? ''),
         ]));
     }
 
