@@ -13,7 +13,7 @@ $appName = h($appName ?? 'La Belle Église Intenationale Franceville');
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Félicitations — <?= $label ?></title>
+<title>Félicitations - <?= $label ?></title>
 </head>
 <body style="margin:0;padding:0;background:#F3F4F8;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F8;padding:32px 16px;">
@@ -22,7 +22,7 @@ $appName = h($appName ?? 'La Belle Église Intenationale Franceville');
         <tr>
           <td style="background:#166534;padding:28px 32px;text-align:center;color:#FFFFFF;">
             <div style="font-size:20px;font-weight:800;">🎉 <?= $label ?></div>
-            <div style="font-size:14px;margin-top:8px;"><?= $present ?> présent(s) — <?= $date ?></div>
+            <div style="font-size:14px;margin-top:8px;"><?= $present ?> présent(s) - <?= $date ?></div>
           </td>
         </tr>
         <tr>

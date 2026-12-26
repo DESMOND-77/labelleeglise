@@ -1,0 +1,13 @@
+# La Belle Église Internationale Franceville
+
+> Site public de La Belle Église Internationale Franceville, à Franceville. La vitrine présente les informations et contenus publiés par l'église.
+
+## Pages
+
+- [Accueil](https://labelleeglise.com/index.php?page=eglise): présentation, informations publiques et contacts publiés.
+- [Albums](https://labelleeglise.com/index.php?page=albums): galerie des albums publiés.
+- [Inscription](https://labelleeglise.com/index.php?page=register): formulaire d'inscription publique.
+
+## Informations
+
+Les horaires, coordonnées, événements, pages légales et liens sociaux sont affichés uniquement lorsqu'ils ont été renseignés et publiés sur le site.

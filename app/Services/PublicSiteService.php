@@ -369,21 +369,72 @@ class PublicSiteService
     {
         $graph = [];
 
-        // Nœud racine : l'église elle-même (organisation).
-        $root = ['@type' => 'Church', 'name' => $landing['nom']];
+        $organizationId = $pageUrl !== '' ? $pageUrl . '#organization' : null;
+        $root = [
+            '@type' => ['Church', 'Organization'],
+            'name'  => $landing['nom'],
+        ];
         if ($pageUrl !== '') {
+            $root['@id'] = $organizationId;
             $root['url'] = $pageUrl;
         }
-        if (($landing['contact']['telephone']['label'] ?? '') !== '') {
-            $root['telephone'] = $landing['contact']['telephone']['label'];
+        if (($landing['meta_description'] ?? '') !== '') {
+            $root['description'] = $landing['meta_description'];
         }
-        if (($landing['contact']['email']['label'] ?? '') !== '') {
-            $root['email'] = $landing['contact']['email']['label'];
+        if (($landing['socials'] ?? []) !== []) {
+            $root['sameAs'] = array_values($landing['socials']);
         }
         if (($landing['adresse'] ?? '') !== '') {
             $root['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $landing['adresse']];
         }
+        $contactPoint = ['@type' => 'ContactPoint', 'contactType' => 'Information'];
+        if (($landing['contact']['telephone']['label'] ?? '') !== '') {
+            $contactPoint['telephone'] = $landing['contact']['telephone']['label'];
+        }
+        if (($landing['contact']['email']['label'] ?? '') !== '') {
+            $contactPoint['email'] = $landing['contact']['email']['label'];
+        }
+        if (isset($contactPoint['telephone']) || isset($contactPoint['email'])) {
+            $root['contactPoint'] = $contactPoint;
+        }
         $graph[] = $root;
+
+        if ($pageUrl !== '') {
+            $graph[] = [
+                '@type' => 'WebSite',
+                '@id' => $pageUrl . '#website',
+                'url' => $pageUrl,
+                'name' => $landing['nom'],
+                'inLanguage' => 'fr',
+                'publisher' => ['@id' => $organizationId],
+            ];
+            $webPage = [
+                '@type' => $landing['faq'] !== [] ? ['WebPage', 'FAQPage'] : 'WebPage',
+                '@id' => $pageUrl . '#webpage',
+                'url' => $pageUrl,
+                'name' => $landing['nom'],
+                'inLanguage' => 'fr',
+                'isPartOf' => ['@id' => $pageUrl . '#website'],
+                'about' => ['@id' => $organizationId],
+            ];
+            if (($landing['meta_description'] ?? '') !== '') {
+                $webPage['description'] = $landing['meta_description'];
+            }
+            if ($landing['faq'] !== []) {
+                $webPage['mainEntity'] = array_map(
+                    static fn(array $faq): array => [
+                        '@type' => 'Question',
+                        'name' => $faq['question'],
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => $faq['reponse'],
+                        ],
+                    ],
+                    $landing['faq']
+                );
+            }
+            $graph[] = $webPage;
+        }
 
         foreach ($landing['evenements'] as $e) {
             if ($e['lieu'] === '') {

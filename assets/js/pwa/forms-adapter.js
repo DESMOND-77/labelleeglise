@@ -11,7 +11,7 @@
  *    tombe pendant l'envoi) ;
  *  - hors ligne : la soumission est interceptée, la saisie est chiffrée puis
  *    mise en attente ; l'interface confirme « Brouillon enregistré sur cet
- *    appareil — en attente de synchronisation », jamais « enregistré » ;
+ *    appareil - en attente de synchronisation », jamais « enregistré » ;
  *  - en continu : sauvegarde automatique d'un brouillon local (reprise après
  *    fermeture du navigateur), sans jamais stocker les champs listés dans
  *    `data-pwa-no-store` (mots de passe).
@@ -105,13 +105,13 @@
     if (meta.type === 'rapport_jour') {
       var date = String(payload.date_rapport || '').slice(0, 10);
       var scope = payload.scope_type === 'centre' ? 'centre' : 'bacenta';
-      return 'Rapport du jour — ' + (date || 'date inconnue') + ' (' + scope + ')';
+      return 'Rapport du jour - ' + (date || 'date inconnue') + ' (' + scope + ')';
     }
     if (meta.type === 'suivi_hebdo') {
-      return 'Suivi hebdomadaire — semaine ' + (payload.semaine || '?');
+      return 'Suivi hebdomadaire - semaine ' + (payload.semaine || '?');
     }
     if (meta.type === 'public_register') {
-      return 'Demande d’inscription — ' + (payload.prenom || '') + ' ' + (payload.nom || '');
+      return 'Demande d’inscription - ' + (payload.prenom || '') + ' ' + (payload.nom || '');
     }
     return meta.type + ' / ' + meta.action;
   }
@@ -394,8 +394,8 @@
             ns.sync.registerBackgroundSync();
           }
           var message = meta.type === 'public_register'
-            ? 'Demande enregistrée sur cet appareil — en attente de synchronisation. Le mot de passe sera demandé à l’envoi.'
-            : 'Brouillon enregistré sur cet appareil — en attente de synchronisation. Rien n’est enregistré sur le serveur pour le moment.';
+            ? 'Demande enregistrée sur cet appareil - en attente de synchronisation. Le mot de passe sera demandé à l’envoi.'
+            : 'Brouillon enregistré sur cet appareil - en attente de synchronisation. Rien n’est enregistré sur le serveur pour le moment.';
           toast(message, 'pending', ns.panel ? {
             label: 'Voir la file',
             onClick: function () { ns.panel.open(); }

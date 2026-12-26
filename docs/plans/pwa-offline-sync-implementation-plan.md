@@ -1,11 +1,11 @@
-# Plan technique — PWA complète et synchronisation hors ligne
+# Plan technique - PWA complète et synchronisation hors ligne
 
 - **Projet :** La Belle Église Internationale Franceville
 - **Dépôt :** \`DESMOND-77/labelleeglise\`
 - **Branche de référence auditée :** \`main\`
 - **Périmètre validé :** vitrine publique + espace de gestion
 - **Mode hors connexion validé :** consultation et saisie hors ligne, puis synchronisation au retour du réseau
-- **Statut :** spécification technique à implémenter — aucun code applicatif modifié par ce document
+- **Statut :** spécification technique à implémenter - aucun code applicatif modifié par ce document
 
 ---
 
@@ -69,7 +69,7 @@ Le projet est hébergé sur un modèle mutualisé Apache/PHP. La solution doit r
 1. L'utilisateur remplit un formulaire compatible.
 2. Si le réseau est disponible, l'application suit le flux en ligne normal, sauf si le formulaire utilise explicitement le protocole de synchronisation.
 3. Si le réseau est indisponible, le formulaire enregistre un brouillon local chiffré.
-4. L'interface confirme **« Brouillon enregistré sur cet appareil — en attente de synchronisation »**, jamais « enregistré » ou « validé ».
+4. L'interface confirme **« Brouillon enregistré sur cet appareil - en attente de synchronisation »**, jamais « enregistré » ou « validé ».
 5. Au retour du réseau, le client demande une session/autorisation valide et un jeton CSRF frais.
 6. Il envoie les opérations en attente avec un identifiant idempotent.
 7. Le serveur réauthentifie, réautorise, revalide, vérifie les conflits puis committe chaque opération.
@@ -367,7 +367,7 @@ Les noms sont indicatifs : réutiliser les conventions exactes du dépôt après
 
 ## 14. Plan de réalisation par phases
 
-### Phase 0 — Inventaire et décisions de sécurité
+### Phase 0 - Inventaire et décisions de sécurité
 
 - [ ] Cartographier toutes les routes publiques, authentifiées et administratives.
 - [ ] Inventorier les formulaires et chaque valeur \`action\` de \`ActionsController::postAction()\`.
@@ -377,7 +377,7 @@ Les noms sont indicatifs : réutiliser les conventions exactes du dépôt après
 - [ ] Valider le choix de coffre local : PIN/phrase secrète ou expérience simplifiée avec risques documentés.
 - [ ] Définir les formulaires autorisés en V1 et ceux exclus.
 
-### Phase 1 — Installation PWA et vitrine publique
+### Phase 1 - Installation PWA et vitrine publique
 
 - [ ] Corriger le manifeste, le scope, les chemins, le nom, le thème et les icônes.
 - [ ] Référencer le manifeste dans les layouts public et gestion.
@@ -387,7 +387,7 @@ Les noms sont indicatifs : réutiliser les conventions exactes du dépôt après
 - [ ] Ajouter les en-têtes no-store aux réponses privées.
 - [ ] Tester installation et lancement standalone sur Android et desktop.
 
-### Phase 2 — Socle de stockage local sécurisé
+### Phase 2 - Socle de stockage local sécurisé
 
 - [ ] Implémenter IndexedDB versionné.
 - [ ] Implémenter le coffre de chiffrement local et son déverrouillage.
@@ -396,7 +396,7 @@ Les noms sont indicatifs : réutiliser les conventions exactes du dépôt après
 - [ ] Ajouter les écrans de consultation, suppression et expiration des brouillons.
 - [ ] Tester fermeture navigateur, redémarrage appareil, mise à jour SW et changement de compte.
 
-### Phase 3 — API serveur et idempotence
+### Phase 3 - API serveur et idempotence
 
 - [ ] Ajouter les endpoints JSON versionnés.
 - [ ] Créer la table d'idempotence et ses index.
@@ -406,7 +406,7 @@ Les noms sont indicatifs : réutiliser les conventions exactes du dépôt après
 - [ ] Ajouter validation, limites de payload, rate limiting et journalisation.
 - [ ] Tester répétition, concurrence, session expirée et permissions révoquées.
 
-### Phase 4 — Première saisie hors ligne
+### Phase 4 - Première saisie hors ligne
 
 - [ ] Ajouter les adaptateurs pour les formulaires retenus en V1.
 - [ ] Enregistrer les brouillons hors ligne.
@@ -415,7 +415,7 @@ Les noms sont indicatifs : réutiliser les conventions exactes du dépôt après
 - [ ] Commencer par les formulaires à faible risque et les brouillons de rapport/suivi hebdomadaire après validation métier.
 - [ ] Garder les actions financières, suppressions et opérations administratives hors ligne désactivées.
 
-### Phase 5 — Extension contrôlée et durcissement
+### Phase 5 - Extension contrôlée et durcissement
 
 - [ ] Évaluer les autres formulaires au cas par cas.
 - [ ] Ajouter la reprise d'uploads si elle est nécessaire et spécifiée.

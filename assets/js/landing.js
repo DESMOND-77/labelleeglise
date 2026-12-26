@@ -11,6 +11,57 @@
 
   document.documentElement.classList.add('js');
 
+  /* Outil WebMCP facultatif, limité au contenu public déjà affiché. */
+  (function registerPublicContentTool() {
+    var modelContext = navigator.modelContext;
+    if (!modelContext || typeof modelContext.registerTool !== 'function') { return; }
+
+    var sections = {
+      all: 'Toute la page publique',
+      'a-propos': 'À propos',
+      horaires: 'Horaires',
+      centres: 'Centres',
+      'vie-eglise': 'Vie de l’église',
+      evenements: 'Événements',
+      medias: 'Médias',
+      visite: 'Questions fréquentes',
+      contact: 'Contact'
+    };
+
+    try {
+      modelContext.registerTool({
+        name: 'get_public_church_information',
+        description: 'Lire une section publique du site de La Belle Église. Cet outil est en lecture seule.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            section: {
+              type: 'string',
+              description: 'Section à lire, ou all pour tout le contenu public.',
+              enum: Object.keys(sections)
+            }
+          },
+          additionalProperties: false
+        },
+        execute: function (input) {
+          var section = input && input.section ? input.section : 'all';
+          if (!Object.prototype.hasOwnProperty.call(sections, section)) {
+            throw new TypeError('Section publique inconnue.');
+          }
+          var main = document.querySelector('main');
+          if (!main) { return { section: sections[section], content: '' }; }
+          var target = section === 'all' ? main : document.getElementById(section);
+          return {
+            section: sections[section],
+            content: target ? target.innerText.trim().slice(0, 12000) : ''
+          };
+        }
+      });
+    } catch (error) {
+      console.error('Impossible d’enregistrer l’outil WebMCP public.', error);
+    }
+  }());
+
   var reduceMotion = window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

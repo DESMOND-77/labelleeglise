@@ -487,10 +487,10 @@ La navigation doit être consolidée en deux niveaux : des domaines fonctionnels
 
 Renommer l'entrée principale « Rapport du Jour » en **« Rapports »** et regrouper les écrans du suivi dans un espace unique avec quatre onglets internes, dans cet ordre :
 
-1. **Suivi des rapports** — onglet d'entrée recommandé : liste existante et formulaire de création, checklist des occurrences attendues, filtres, historique, statuts, accès aux détails et export autorisé. Conserver une action clairement visible **« Nouveau rapport »**.
-2. **Tableau de bord** — indicateurs, évolutions, graphiques et accès contextuels à la checklist filtrée.
-3. **Classements & félicitations** — résultats individuels, niveaux, bilans et classement nominatif, toujours soumis aux permissions et au périmètre.
-4. **Paramètres** — calendriers des centres et bacentas, heures limites, rappels, barèmes, messages et préférences d'envoi. Onglet visible et modifiable par les administrateurs uniquement, sauf permission explicitement accordée.
+1. **Suivi des rapports** - onglet d'entrée recommandé : liste existante et formulaire de création, checklist des occurrences attendues, filtres, historique, statuts, accès aux détails et export autorisé. Conserver une action clairement visible **« Nouveau rapport »**.
+2. **Tableau de bord** - indicateurs, évolutions, graphiques et accès contextuels à la checklist filtrée.
+3. **Classements & félicitations** - résultats individuels, niveaux, bilans et classement nominatif, toujours soumis aux permissions et au périmètre.
+4. **Paramètres** - calendriers des centres et bacentas, heures limites, rappels, barèmes, messages et préférences d'envoi. Onglet visible et modifiable par les administrateurs uniquement, sauf permission explicitement accordée.
 
 Les routes existantes de la PR #16 sont à préserver : `rapports`, `rapport_suivi`, `rapport_dashboard`, `rapport_classement`, `rapport_responsable` et `rapport_parametres`. Les onglets doivent simplement naviguer entre ces écrans au sein d'un même conteneur visuel. La fiche `rapport_responsable` reste une page de détail accessible depuis les lignes, graphiques ou classements ; elle n'a pas besoin d'un onglet principal supplémentaire.
 
