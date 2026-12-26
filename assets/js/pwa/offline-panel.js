@@ -480,8 +480,8 @@
       rows.forEach(function (row) {
         var tr = el('tr');
         tr.appendChild(el('td', null, row.label));
-        tr.appendChild(el('td', null, row.mine || '—'));
-        tr.appendChild(el('td', null, row.theirs || '—'));
+        tr.appendChild(el('td', null, row.mine || '-'));
+        tr.appendChild(el('td', null, row.theirs || '-'));
         table.appendChild(tr);
       });
       box.appendChild(table);

@@ -196,7 +196,7 @@ class PresenceFelicitationService
             [(string) $rule['label'], (string) $rule['label'], (string) $present, date('d/m/Y', strtotime($date))],
             (string) $rule['message_template']
         );
-        $title = 'Félicitations — ' . (string) $rule['label'];
+        $title = 'Félicitations - ' . (string) $rule['label'];
         $recipientIds = array_unique(array_filter($recipients));
         $context = [
             'label' => (string) $rule['label'],

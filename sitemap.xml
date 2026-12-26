@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  La Belle Église Intenationale Franceville - sitemap.xml
-  ------------------------------------------------------------
-  À maintenir manuellement (pas de génération dynamique - voir
-  ARCHITECTURE.md : aucune dépendance, aucun build).
-
-  La vitrine publique (?page=eglise) remplace les anciennes pages de
-  présentation (?page=apropos, ?page=centresPresentation), désormais
-  redirigées (301) vers elle. Domaine à confirmer avant mise en production.
+  La Belle Église Intenationale Franceville : sitemap.
+  Maintenu manuellement, sans dépendance ni étape de génération.
+  La vitrine publique remplace les anciennes pages de présentation.
+  Seules les pages publiques stables sont listées.
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -19,5 +15,10 @@
     <loc>https://labelleeglise.com/index.php?page=register</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://labelleeglise.com/index.php?page=albums</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
   </url>
 </urlset>

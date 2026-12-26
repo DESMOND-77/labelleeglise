@@ -214,7 +214,7 @@ class MailService
         return $this->send(
             $user['email'],
             trim(($user['prenom'] ?? '') . ' ' . ($user['nom'] ?? '')),
-            'Félicitations — ' . (string) ($context['label'] ?? 'Belle mobilisation'),
+            'Félicitations - ' . (string) ($context['label'] ?? 'Belle mobilisation'),
             $html
         );
     }

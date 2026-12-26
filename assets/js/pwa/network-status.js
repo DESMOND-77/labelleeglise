@@ -31,7 +31,7 @@
     }
     if (!online) {
       if (state.pending > 0) {
-        return { kind: 'offline', icon: 'fa-plane-slash', text: 'Hors connexion — en attente (' + state.pending + ')' };
+        return { kind: 'offline', icon: 'fa-plane-slash', text: 'Hors connexion - en attente (' + state.pending + ')' };
       }
       return { kind: 'offline', icon: 'fa-plane-slash', text: 'Hors connexion' };
     }

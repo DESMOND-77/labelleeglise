@@ -22,6 +22,14 @@ class PublicController extends Controller
         $data = $service->landing();
         $canonical = str_starts_with(APP_URL, 'http') ? url('index.php', ['page' => 'eglise']) : '';
 
+        header('Link: <llms.txt>; rel="alternate"; type="text/plain"; title="llms.txt"');
+        header('Vary: Accept');
+        if ($this->wantsMarkdown()) {
+            header('Content-Type: text/markdown; charset=UTF-8');
+            echo $this->landingMarkdown($data, $canonical);
+            return;
+        }
+
         echo view('layouts/public', [
             'title'     => $data['nom'],
             'canonical' => $canonical,
@@ -32,6 +40,101 @@ class PublicController extends Controller
             'ogImage'   => $data['hero_image'] ?? '',
             'metaDescription' => $data['meta_description'],
         ]);
+    }
+
+    private function wantsMarkdown(): bool
+    {
+        foreach (explode(',', (string) ($_SERVER['HTTP_ACCEPT'] ?? '')) as $acceptedType) {
+            $parts = array_map('trim', explode(';', $acceptedType));
+            if (strtolower($parts[0]) !== 'text/markdown') {
+                continue;
+            }
+            foreach (array_slice($parts, 1) as $parameter) {
+                if (preg_match('/^q\s*=\s*([0-9.]+)$/i', $parameter, $match) === 1) {
+                    return (float) $match[1] > 0;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** @param array<string,mixed> $data */
+    private function landingMarkdown(array $data, string $canonical): string
+    {
+        $text = static fn(mixed $value): string => trim((string) preg_replace(
+            '/\s+/u',
+            ' ',
+            strip_tags((string) ($value ?? ''))
+        ));
+        $lines = ['# ' . $text($data['nom'] ?? APP_NAME), ''];
+        if ($canonical !== '') {
+            $lines[] = 'Site officiel : ' . $canonical;
+            $lines[] = '';
+        }
+        foreach (['slogan', 'accueil_texte', 'accroche', 'histoire'] as $key) {
+            $value = $text($data[$key] ?? '');
+            if ($value !== '') {
+                $lines[] = $value;
+                $lines[] = '';
+            }
+        }
+
+        if (($data['contact'] ?? []) !== [] || ($data['adresse'] ?? '') !== '') {
+            $lines[] = '## Contact';
+            if (($data['adresse'] ?? '') !== '') {
+                $lines[] = '- Adresse : ' . $text($data['adresse']);
+            }
+            foreach ($data['contact'] as $link) {
+                $lines[] = '- [' . $text($link['label']) . '](' . $link['href'] . ')';
+            }
+            $lines[] = '';
+        }
+        if (($data['centres'] ?? []) !== []) {
+            $lines[] = '## Centres';
+            foreach ($data['centres'] as $centre) {
+                $address = implode(', ', array_filter([
+                    $text($centre['adresse'] ?? ''),
+                    $text($centre['quartier'] ?? ''),
+                    $text($centre['ville'] ?? ''),
+                ]));
+                $lines[] = '- **' . $text($centre['nom'] ?? '') . '**'
+                    . ($address !== '' ? ' — ' . $address : '');
+            }
+            $lines[] = '';
+        }
+        if (($data['evenements'] ?? []) !== []) {
+            $lines[] = '## Événements à venir';
+            foreach ($data['evenements'] as $event) {
+                $details = array_filter([
+                    $text($event['quand'] ?? ''),
+                    $text($event['lieu'] ?? ''),
+                ]);
+                $lines[] = '- **' . $text($event['nom'] ?? '') . '**'
+                    . ($details !== [] ? ' — ' . implode(' · ', $details) : '');
+            }
+            $lines[] = '';
+        }
+        if (($data['faq'] ?? []) !== []) {
+            $lines[] = '## Questions fréquentes';
+            foreach ($data['faq'] as $item) {
+                $lines[] = '- **' . $text($item['question'] ?? '') . '** '
+                    . $text($item['reponse'] ?? '');
+            }
+            $lines[] = '';
+        }
+
+        $lines[] = '## Pages publiques';
+        $lines[] = '- [Accueil](' . url('index.php', ['page' => 'eglise']) . ')';
+        $lines[] = '- [Albums](' . url('index.php', ['page' => 'albums']) . ')';
+        $lines[] = '- [Inscription](' . url('index.php', ['page' => 'register']) . ')';
+        if (!empty($data['has_mentions_legales'])) {
+            $lines[] = '- [Mentions légales](' . url('index.php', ['page' => 'mentions_legales']) . ')';
+        }
+        if (!empty($data['has_confidentialite'])) {
+            $lines[] = '- [Politique de confidentialité](' . url('index.php', ['page' => 'confidentialite']) . ')';
+        }
+        return implode("\n", $lines) . "\n";
     }
 
     /** GET ?page=login - un utilisateur déjà connecté est renvoyé vers son espace. */

@@ -291,7 +291,7 @@
       suivi_hebdo: 'Suivi hebdomadaire',
       public_register: 'Demande d’inscription'
     };
-    return (labels[row.type] || row.type || 'Saisie') + ' — ' + String(row.created_at || '').slice(0, 10);
+    return (labels[row.type] || row.type || 'Saisie') + ' - ' + String(row.created_at || '').slice(0, 10);
   }
 
   /* ---------- Expiration, purge, ré-chiffrement, recovery ---------- */

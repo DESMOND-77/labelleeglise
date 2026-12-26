@@ -1,4 +1,4 @@
-# PWA & synchronisation hors ligne — état d'implémentation
+# PWA & synchronisation hors ligne - état d'implémentation
 
 - **Spécification source :** `docs/plans/pwa-offline-sync-implementation-plan.md`
 - **Branche :** `arena/87b27a25-labelleeglise`
@@ -69,7 +69,7 @@
    extractible) par défaut ; `pin` (clé enveloppée PBKDF2) recommandé sur
    appareil partagé et activable par configuration ou depuis l'écran
    « Données hors ligne ». Le Service Worker ne capture un envoi interrompu
-   qu'en mode `simple` (il ne peut pas déverrouiller un coffre PIN) — limite
+   qu'en mode `simple` (il ne peut pas déverrouiller un coffre PIN) - limite
    affichée dans l'interface.
 5. **Aucun secret jamais écrit sur l'appareil** (trois filets).
    (a) Le formulaire d'inscription déclare `data-pwa-no-store` :
@@ -119,7 +119,7 @@
    avec la page de secours en repli ; aucune page de gestion ne s'affiche
    depuis un cache.
 3. Saisir un rapport du jour hors connexion : message « Brouillon enregistré
-   sur cet appareil — en attente de synchronisation » ; reconnecter : envoi
+   sur cet appareil - en attente de synchronisation » ; reconnecter : envoi
    automatique, accusé « Synchronisé le … », ligne unique en base.
 4. Rejouer le même lot (DevTools, replay) : statut `duplicate`, aucune double
    écriture, aucune double notification admin.
