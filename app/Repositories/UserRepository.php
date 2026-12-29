@@ -146,6 +146,42 @@ class UserRepository
         ];
     }
 
+    /** Activité de connexion récente : tranches d'inactivité. */
+    public function activityAnalytics(
+        ?string $role = null,
+        ?string $accountStatus = null,
+        ?int $bacentaId = null
+    ): array {
+        $params = [];
+        $where = '1 = 1';
+        if ($role !== null && $role !== '') {
+            $where .= ' AND u.role = ?';
+            $params[] = $role;
+        }
+        if ($accountStatus !== null && $accountStatus !== '') {
+            $where .= ' AND u.account_status = ?';
+            $params[] = $accountStatus;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        return Query::all(
+            "SELECT CASE
+                    WHEN u.last_login_at IS NULL THEN 'Jamais connecté'
+                    WHEN u.last_login_at >= NOW() - INTERVAL 7 DAY THEN '< 7 jours'
+                    WHEN u.last_login_at >= NOW() - INTERVAL 30 DAY THEN '7-30 jours'
+                    WHEN u.last_login_at >= NOW() - INTERVAL 90 DAY THEN '31-90 jours'
+                    ELSE '> 90 jours'
+                    END AS bucket,
+                    COUNT(*) AS total
+               FROM users u
+              WHERE $where
+              GROUP BY bucket",
+            $params
+        );
+    }
+
     /** Effectifs actuels par Bacenta, Centre et Basonta. */
     public function structureAnalytics(
         ?string $role = null,
