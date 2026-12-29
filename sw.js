@@ -265,9 +265,26 @@ function publicPageFor(url, config) {
   return allowlist.indexOf(page) !== -1 ? page : null;
 }
 
-/* ---------- Ressources statiques : Cache First ---------- */
+/* ---------- Ressources statiques : Network First pour CSS/JS ---------- */
 
 function handleStatic(request) {
+  var path = new URL(request.url).pathname;
+  var critical = /\.(css|js)$/i.test(path);
+  if (critical) {
+    return fetch(request, { cache: 'no-cache' }).then(function (response) {
+      if (response.ok) {
+        var copy = response.clone();
+        caches.open(staticCacheName((memoryConfig && memoryConfig.version) || 'v1'))
+          .then(function (cache) { return cache.put(request, copy); })
+          .catch(function () { /* quota : on ignore */ });
+      }
+      return response;
+    }).catch(function () {
+      return caches.match(request).then(function (cached) {
+        return cached || new Response('', { status: 504, statusText: 'Hors connexion' });
+      });
+    });
+  }
   return caches.match(request).then(function (cached) {
     if (cached) {
       return cached;

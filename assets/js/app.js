@@ -78,6 +78,63 @@
       });
     }
 
+if (charts.accueilAnalytics) {
+  var a = charts.accueilAnalytics;
+  makeChart("accueilInscriptionChart", {
+    type: "line",
+    data: { labels: a.labels, datasets: [{ label: "Inscriptions", data: a.inscriptions, borderColor: "#2B3A67", backgroundColor: "#2B3A6726", fill: true, tension: 0.35 }] },
+    options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Évolution des inscriptions" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilCumulativeChart", {
+    type: "line",
+    data: { labels: a.labels, datasets: [{ label: "Comptes cumulés", data: a.cumulative, borderColor: "#C9A84C", backgroundColor: "#C9A84C26", fill: true, tension: 0.35 }] },
+    options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Croissance cumulée" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilRoleChart", {
+    type: "bar",
+    data: { labels: a.roleLabels, datasets: [{ label: "Comptes", data: a.roleData, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+    options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Répartition par rôle" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilStatusChart", {
+    type: "doughnut",
+    data: { labels: a.statusLabels, datasets: [{ data: a.statusData, backgroundColor: ["#C9A84C", "#5E8C4A", "#B4533C"], borderWidth: 0 }] },
+    options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Statut de compte" } } }
+  });
+  makeChart("accueilBacentaChart", {
+    type: "bar",
+    data: { labels: a.bacentaLabels, datasets: [{ label: "Membres", data: a.bacentaData, backgroundColor: "#C9A84C", borderRadius: 6 }] },
+    options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Effectifs par Bacenta" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilCentreChart", {
+    type: "bar",
+    data: { labels: a.centreLabels, datasets: [{ label: "Membres", data: a.centreData, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+    options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Effectifs par Centre" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilActivationChart", {
+    type: "bar",
+    data: {
+      labels: ["Vérifié + actif", "Vérifié + inactif", "Non vérifié + actif", "Non vérifié + inactif"],
+      datasets: [{ label: "Comptes", data: a.activationData, backgroundColor: ["#5E8C4A", "#C9A84C", "#2B3A67", "#B4533C"], borderRadius: 6 }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Activation / vérification" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilSexChart", {
+    type: "doughnut",
+    data: { labels: a.sexLabels, datasets: [{ data: a.sexData, backgroundColor: ["#2B3A67", "#C9A84C", "#E7E0D1"], borderWidth: 0 }] },
+    options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Répartition par sexe" } } }
+  });
+  makeChart("accueilAgeChart", {
+    type: "bar",
+    data: { labels: a.ageLabels, datasets: [{ label: "Comptes", data: a.ageData, backgroundColor: "#5E8C4A", borderRadius: 6 }] },
+    options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Tranches d'âge" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  makeChart("accueilActivityChart", {
+    type: "bar",
+    data: { labels: a.activityLabels, datasets: [{ label: "Comptes", data: a.activityData, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+    options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Activité de connexion" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+}
+
 // Finances : Bacentas vs Centres
     if (charts.finance) {
       makeChart("financeChart", {

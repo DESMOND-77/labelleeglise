@@ -241,6 +241,9 @@ $cssVersion = 0;
 foreach (glob(__DIR__ . '/../../assets/css/*.css') ?: [] as $cssFile) {
     $cssVersion = max($cssVersion, (int) @filemtime($cssFile));
 }
+$jsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/app.js');
+$attendanceVersion = (int) @filemtime(__DIR__ . '/../../assets/js/attendance.js');
+$paginateVersion = (int) @filemtime(__DIR__ . '/../../assets/js/table-paginate.js');
 ?>
 <link rel="stylesheet" href="assets/css/app.css?v=<?= $cssVersion ?>">
 <?php if (($page ?? '') === 'site_public'): ?><link rel="stylesheet" href="assets/css/admin_site.css?v=<?= $cssVersion ?>"><?php endif; ?>
@@ -339,9 +342,9 @@ foreach (glob(__DIR__ . '/../../assets/css/*.css') ?: [] as $cssFile) {
   window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 </script>
 <?php endif; ?>
-<script src="assets/js/app.js"></script>
-<script src="assets/js/attendance.js" defer></script>
-<script src="assets/js/table-paginate.js" defer></script>
+<script src="assets/js/app.js?v=<?= $jsVersion ?>"></script>
+<script src="assets/js/attendance.js?v=<?= $attendanceVersion ?>" defer></script>
+<script src="assets/js/table-paginate.js?v=<?= $paginateVersion ?>" defer></script>
 <?php if (($page ?? '') === 'site_public'): ?><script src="assets/js/admin_site.js" defer></script><?php endif; ?>
 <?php if (($page ?? '') === 'agenda'): ?><script src="assets/js/agenda.js" defer></script><?php endif; ?>
 <?= pwa_foot_tags() ?>

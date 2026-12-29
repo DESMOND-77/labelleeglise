@@ -67,6 +67,25 @@ ServerSignature Off
   </IfModule>
 </FilesMatch>
 
+# ---- Fraîcheur des pages et assets critiques ----
+# Les pages PHP/HTML ne doivent jamais être conservées par le cache HTTP.
+# Les CSS/JS sont revalidés à chaque chargement. Les URLs versionnées
+# (?v=mtime) changent automatiquement après modification du fichier.
+<FilesMatch "\.(php|html)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </IfModule>
+</FilesMatch>
+<FilesMatch "\.(css|js)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </IfModule>
+</FilesMatch>
+
 # ---- uploads/ : dossier MIXTE (photos de profil privées + albums publics) ----
 # Ni le Service Worker (réseau seul, voir sw.js) ni un cache HTTP ne doit en
 # conserver une copie : la règle `no-store` est posée dans uploads/.htaccess.
