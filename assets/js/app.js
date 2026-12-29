@@ -318,7 +318,8 @@
       var n = charts.nouveauMembreAnalytics;
       Array.prototype.forEach.call(document.querySelectorAll("#nouveauMembreFunnelChart .nouveau-funnel-step"), function (step, index) {
         var pct = Number(n.funnelPercent[index] || 0);
-        step.style.width = Math.max(8, pct) + "%";
+        var bar = step.querySelector(".nouveau-funnel-bar");
+        if (bar) bar.style.width = Math.max(8, pct) + "%";
       });
       makeChart("nouveauMembreStatusChart", {
         type: "doughnut",

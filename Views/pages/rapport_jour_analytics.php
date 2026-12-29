@@ -33,3 +33,25 @@
   <div class="chart-card"><canvas id="rapportJourCentreChart" aria-label="Fréquentation par Centre"></canvas></div>
 </div>
 <div class="chart-card"><canvas id="rapportJourBacentaChart" aria-label="Fréquentation par Bacenta"></canvas></div>
+
+<?php if ($showCentreRanking): ?>
+<div class="chart-card">
+  <h3>Classement primes - Centres</h3>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Rang somme</th><th>Rang moyenne</th><th>Centre</th><th>Présents cumulés</th><th>Moyenne / rapport</th><th>Rapports</th></tr></thead><tbody>
+    <?php foreach ($centreRanking as $r): ?>
+      <tr><td><?= (int) $r['rank_sum'] ?></td><td><?= (int) $r['rank_avg'] ?></td><td><?= h($r['nom']) ?></td><td><?= (int) $r['sum_total'] ?></td><td><?= number_format((float) $r['avg_total'], 1, ',', ' ') ?></td><td><?= (int) $r['reports'] ?></td></tr>
+    <?php endforeach; ?>
+  </tbody></table></div>
+</div>
+<?php endif; ?>
+
+<?php if ($showBacentaRanking): ?>
+<div class="chart-card">
+  <h3>Classement primes - Bacentas</h3>
+  <div class="table-wrap"><table class="data-table"><thead><tr><th>Rang somme</th><th>Rang moyenne</th><th>Bacenta</th><th>Présents cumulés</th><th>Moyenne / rapport</th><th>Rapports</th></tr></thead><tbody>
+    <?php foreach ($bacentaRanking as $r): ?>
+      <tr><td><?= (int) $r['rank_sum'] ?></td><td><?= (int) $r['rank_avg'] ?></td><td><?= h($r['nom']) ?></td><td><?= (int) $r['sum_total'] ?></td><td><?= number_format((float) $r['avg_total'], 1, ',', ' ') ?></td><td><?= (int) $r['reports'] ?></td></tr>
+    <?php endforeach; ?>
+  </tbody></table></div>
+</div>
+<?php endif; ?>

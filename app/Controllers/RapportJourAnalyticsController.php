@@ -90,6 +90,49 @@ class RapportJourAnalyticsController extends Controller
             'min' => array_map(static fn($r) => (int) $r['min_total'], $rows),
             'max' => array_map(static fn($r) => (int) $r['max_total'], $rows),
         ];
+        $ranking = static function (array $rows): array {
+            $sumSorted = $rows;
+            usort($sumSorted, static fn($a, $b) => (int) $b['sum_total'] <=> (int) $a['sum_total']);
+            $avgSorted = $rows;
+            usort($avgSorted, static fn($a, $b) => (float) $b['avg_total'] <=> (float) $a['avg_total']);
+            $sumRanks = [];
+            $lastSum = null;
+            $rank = 0;
+            foreach ($sumSorted as $index => $row) {
+                $sum = (int) $row['sum_total'];
+                if ($lastSum === null || $sum !== $lastSum) {
+                    $rank = $index + 1;
+                    $lastSum = $sum;
+                }
+                $sumRanks[(string) $row['nom']] = $rank;
+            }
+            $avgRanks = [];
+            $lastAvg = null;
+            $rank = 0;
+            foreach ($avgSorted as $index => $row) {
+                $avg = (float) $row['avg_total'];
+                if ($lastAvg === null || abs($avg - $lastAvg) > 0.0001) {
+                    $rank = $index + 1;
+                    $lastAvg = $avg;
+                }
+                $avgRanks[(string) $row['nom']] = $rank;
+            }
+            $out = [];
+            foreach ($sumSorted as $row) {
+                $name = (string) $row['nom'];
+                $out[] = [
+                    'nom' => $name,
+                    'rank_sum' => $sumRanks[$name],
+                    'rank_avg' => $avgRanks[$name],
+                    'sum_total' => (int) $row['sum_total'],
+                    'avg_total' => (float) $row['avg_total'],
+                    'reports' => (int) $row['reports'],
+                ];
+            }
+            return $out;
+        };
+        $centreRanking = $ranking($data['centres']);
+        $bacentaRanking = $ranking($data['bacentas']);
         $charts = [
             'rapportJourAnalytics' => [
                 'labels' => $labels,
@@ -112,6 +155,10 @@ class RapportJourAnalyticsController extends Controller
             'scopeType' => $scopeType,
             'centres' => get_centres(),
             'bacentas' => get_bacentas(),
+            'centreRanking' => $scopeType === 'bacenta' ? [] : $centreRanking,
+            'bacentaRanking' => $scopeType === 'centre' ? [] : $bacentaRanking,
+            'showCentreRanking' => $scopeType !== 'bacenta',
+            'showBacentaRanking' => $scopeType !== 'centre',
         ]);
         render_page(SECTION_LABELS['rapport_jour_analytics'], $content, $charts);
     }
