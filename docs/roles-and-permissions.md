@@ -67,13 +67,13 @@ permissions, sans exception).
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | `view_church_information` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `view_centers` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `weekly_followup.manage_own` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | – |
-| `center.manage_assigned` | ✓ | ✓ | – | ✓ | ✓ | – | – |
-| `bacenta.manage_assigned` | ✓ | ✓ | – | ✓ | ✓ | – | – |
-| `cult.manage_assigned` | ✓ | ✓ | ✓ | – | – | – | – |
-| `bacenta.manage_own_membership` (legacy leader) | ✓ | – | – | – | – | ✓ | – |
-| `responsibilities.manage` | ✓ | – | – | – | – | – | – |
-| `users.manage` | ✓ | – | – | – | – | – | – |
+| `weekly_followup.manage_own` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | - |
+| `center.manage_assigned` | ✓ | ✓ | - | ✓ | ✓ | - | - |
+| `bacenta.manage_assigned` | ✓ | ✓ | - | ✓ | ✓ | - | - |
+| `cult.manage_assigned` | ✓ | ✓ | ✓ | - | - | - | - |
+| `bacenta.manage_own_membership` (legacy leader) | ✓ | - | - | - | - | ✓ | - |
+| `responsibilities.manage` | ✓ | - | - | - | - | - | - |
+| `users.manage` | ✓ | - | - | - | - | - | - |
 
 `*` : "manage_assigned" ne suffit jamais seul - il faut EN PLUS détenir la
 responsabilité réelle sur la cible précise (voir `docs/responsibilities.md`).

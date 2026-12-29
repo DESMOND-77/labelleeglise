@@ -113,6 +113,31 @@
 .suivi-kpi-delta.down { color: var(--danger-text); }
 .suivi-kpi-delta.flat { color: var(--text-muted); }
 
+.suivi-kpi-gauge {
+  position: relative;
+  width: 100%;
+  height: 55px;
+  overflow: hidden;
+}
+
+.suivi-kpi-gauge canvas {
+  display: block;
+  width: 100% !important;
+  height: 55px !important;
+  max-height: 55px !important;
+}
+
+.suivi-kpi-gauge-label {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .suivi-chart-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

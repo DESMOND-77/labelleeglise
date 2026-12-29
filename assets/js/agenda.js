@@ -56,7 +56,7 @@
     function eventLine(e) {
       var href = 'index.php?page=calendrier&evt=' + encodeURIComponent(e.id);
       var time = e.heure_debut
-        ? '<span class="agenda-time">' + esc(e.heure_debut) + (e.heure_fin ? '–' + esc(e.heure_fin) : '') + '</span> '
+        ? '<span class="agenda-time">' + esc(e.heure_debut) + (e.heure_fin ? '-' + esc(e.heure_fin) : '') + '</span> '
         : '';
       var place = e.lieu ? '<span class="agenda-place">' + esc(e.lieu) + '</span>' : '';
       var badge = e.is_multi_day ? '<span class="agenda-badge">plusieurs jours</span>' : '';

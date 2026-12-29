@@ -55,7 +55,7 @@
         r.hidden = i < start || i >= end;
       });
       status.textContent = 'Page ' + current + ' / ' + pages
-        + '  ·  ' + (start + 1) + '–' + Math.min(end, rows.length) + ' sur ' + rows.length;
+        + '  ·  ' + (start + 1) + '-' + Math.min(end, rows.length) + ' sur ' + rows.length;
       prev.disabled = current === 1;
       next.disabled = current === pages;
       if (scroll) {

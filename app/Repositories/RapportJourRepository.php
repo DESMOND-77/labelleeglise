@@ -24,6 +24,101 @@ class RapportJourRepository
         return Query::one('SELECT * FROM rapports_jour WHERE id = ?', [$id]);
     }
 
+    /** Analytique des fréquentations déclarées dans les rapports du jour. */
+    public function analytics(
+        string $from,
+        string $to,
+        ?int $centreId = null,
+        ?int $bacentaId = null,
+        ?string $scopeType = null,
+        string $granularity = 'day'
+    ): array {
+        $params = [$from, $to];
+        $where = "r.date_rapport BETWEEN ? AND ?";
+        if ($centreId !== null && $centreId > 0) {
+            $where .= ' AND r.centre_id = ?';
+            $params[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= " AND r.scope_type = 'bacenta' AND r.bacenta_id = ?";
+            $params[] = $bacentaId;
+        }
+        if ($scopeType !== null && in_array($scopeType, ['centre', 'bacenta'], true)) {
+            $where .= ' AND r.scope_type = ?';
+            $params[] = $scopeType;
+        }
+        $bucketSql = match ($granularity) {
+            'week' => "DATE_FORMAT(DATE_SUB(r.date_rapport, INTERVAL WEEKDAY(r.date_rapport) DAY), '%Y-%m-%d')",
+            'month' => "DATE_FORMAT(r.date_rapport, '%Y-%m')",
+            default => "DATE_FORMAT(r.date_rapport, '%Y-%m-%d')",
+        };
+        $series = Query::all(
+            "SELECT $bucketSql AS bucket,
+                    COALESCE(SUM(r.nb_presents), 0) AS presents,
+                    COALESCE(SUM(r.nb_adultes), 0) AS adultes,
+                    COALESCE(SUM(r.nb_enfants), 0) AS enfants,
+                    COALESCE(SUM(r.nb_anciens), 0) AS anciens,
+                    COALESCE(SUM(r.nb_nouveaux), 0) AS nouveaux,
+                    COUNT(*) AS reports
+               FROM rapports_jour r
+              WHERE $where
+              GROUP BY bucket
+              ORDER BY bucket",
+            $params
+        );
+
+        $centreParams = [$from, $to];
+        $centreWhere = "r.date_rapport BETWEEN ? AND ? AND r.scope_type = 'centre'";
+        if ($centreId !== null && $centreId > 0) {
+            $centreWhere .= ' AND r.centre_id = ?';
+            $centreParams[] = $centreId;
+        }
+        $centres = Query::all(
+            "SELECT c.nom,
+                    COALESCE(SUM(r.nb_presents), 0) AS sum_total,
+                    COALESCE(AVG(r.nb_presents), 0) AS avg_total,
+                    COALESCE(MIN(r.nb_presents), 0) AS min_total,
+                    COALESCE(MAX(r.nb_presents), 0) AS max_total,
+                    COUNT(*) AS reports
+               FROM rapports_jour r
+               JOIN centres c ON c.id = r.centre_id
+              WHERE $centreWhere
+              GROUP BY c.id, c.nom
+              ORDER BY sum_total DESC, c.nom",
+            $centreParams
+        );
+
+        $bacentaParams = [$from, $to];
+        $bacentaWhere = "r.date_rapport BETWEEN ? AND ? AND r.scope_type = 'bacenta'";
+        if ($centreId !== null && $centreId > 0) {
+            $bacentaWhere .= ' AND r.centre_id = ?';
+            $bacentaParams[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $bacentaWhere .= ' AND r.bacenta_id = ?';
+            $bacentaParams[] = $bacentaId;
+        }
+        $bacentas = Query::all(
+            "SELECT b.nom,
+                    COALESCE(SUM(r.nb_presents), 0) AS sum_total,
+                    COALESCE(AVG(r.nb_presents), 0) AS avg_total,
+                    COALESCE(MIN(r.nb_presents), 0) AS min_total,
+                    COALESCE(MAX(r.nb_presents), 0) AS max_total,
+                    COUNT(*) AS reports
+               FROM rapports_jour r
+               JOIN bacentas b ON b.id = r.bacenta_id
+              WHERE $bacentaWhere
+              GROUP BY b.id, b.nom
+              ORDER BY sum_total DESC, b.nom",
+            $bacentaParams
+        );
+        return [
+            'series' => $series,
+            'centres' => $centres,
+            'bacentas' => $bacentas,
+        ];
+    }
+
     public function findByScope(string $scopeType, int $scopeId, string $date): ?array
     {
         return Query::one(

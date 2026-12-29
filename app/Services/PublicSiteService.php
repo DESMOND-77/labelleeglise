@@ -329,7 +329,7 @@ class PublicSiteService
         if (preg_match('/^(\d{1,2}):(\d{2})/', $debut, $m1) === 1) {
             $out .= ' · ' . (int) $m1[1] . 'h' . $m1[2];
             if (preg_match('/^(\d{1,2}):(\d{2})/', $fin, $m2) === 1) {
-                $out .= ' – ' . (int) $m2[1] . 'h' . $m2[2];
+                $out .= ' - ' . (int) $m2[1] . 'h' . $m2[2];
             }
         }
         return $out;
@@ -564,7 +564,7 @@ class PublicSiteService
         $time = fn(\DateTimeImmutable $d): string => $this->formatTime($d->format('H:i'));
         $out = $date($s) . ', ' . $time($s);
         if ($e !== null && $e > $s) {
-            $out .= $e->format('Y-m-d') === $s->format('Y-m-d') ? ' – ' . $time($e) : ' → ' . $date($e) . ', ' . $time($e);
+            $out .= $e->format('Y-m-d') === $s->format('Y-m-d') ? ' - ' . $time($e) : ' → ' . $date($e) . ', ' . $time($e);
         }
         return $out;
     }

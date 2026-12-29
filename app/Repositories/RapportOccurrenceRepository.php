@@ -575,6 +575,46 @@ class RapportOccurrenceRepository
         );
     }
 
+    public function statusSeries(string $from, string $to, ?array $scopePairs): array
+    {
+        $params = [$from, $to];
+        $scope = $this->scopeWhere($scopePairs, $params, 'o');
+        return Query::all(
+            "SELECT o.report_date AS day, o.status, COUNT(*) AS total
+               FROM rapport_occurrences o
+              WHERE o.report_date BETWEEN ? AND ? $scope
+              GROUP BY o.report_date, o.status
+              ORDER BY o.report_date, o.status",
+            $params
+        );
+    }
+
+    public function statusByStructure(
+        string $from,
+        string $to,
+        ?array $scopePairs,
+        string $scopeType
+    ): array {
+        $params = [$from, $to];
+        $scope = $this->scopeWhere($scopePairs, $params, 'o');
+        $params[] = $scopeType;
+        return Query::all(
+            "SELECT COALESCE(c.nom, b.nom) AS cible_nom,
+                    o.scope_type,
+                    o.scope_id,
+                    o.status,
+                    COUNT(*) AS total
+               FROM rapport_occurrences o
+               LEFT JOIN centres c  ON c.id = o.scope_id AND o.scope_type = 'centre'
+               LEFT JOIN bacentas b ON b.id = o.scope_id AND o.scope_type = 'bacenta'
+              WHERE o.report_date BETWEEN ? AND ? $scope
+                AND o.scope_type = ?
+              GROUP BY o.scope_type, o.scope_id, cible_nom, o.status
+              ORDER BY cible_nom, o.status",
+            $params
+        );
+    }
+
     /**
      * Statistiques individuelles par responsable sur une période.
      * Le crédit est strictement celui accordé par recordSubmission() :

@@ -11,7 +11,7 @@ $alt = $hero_image_alt !== '' ? $hero_image_alt : $nom;
 $facts = [];
 if ($centres !== [] && $centres[0]['horaires'] !== []) {
     $slot = $centres[0]['horaires'][0];
-    $facts[] = ['icon' => 'fa-regular fa-clock', 'text' => $slot['jours'] . ' · ' . $slot['debut'] . ($slot['fin'] !== '' ? ' – ' . $slot['fin'] : '')];
+    $facts[] = ['icon' => 'fa-regular fa-clock', 'text' => $slot['jours'] . ' · ' . $slot['debut'] . ($slot['fin'] !== '' ? ' - ' . $slot['fin'] : '')];
 }
 if ($adresse !== '') {
     $facts[] = ['icon' => 'fa-solid fa-location-dot', 'text' => $adresse];

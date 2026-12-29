@@ -960,7 +960,7 @@
 }
 
 .lp-faq-item[open] summary::after {
-  content: '–';
+  content: '-';
   background: var(--lp-gold);
   border-color: var(--lp-gold);
   color: var(--lp-ink);

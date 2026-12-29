@@ -65,8 +65,8 @@ if ($scope && $scope['kind'] === 'berger') {
     $navItems['bacentas'] = $makeNavItem('bacentas', 'Mon Bacenta', '<i class="fa-solid fa-lock"></i>', $target ?: ['page' => 'bacentas']);
 } elseif ($user && $user['role'] === 'admin') {
     $navItems['accueil'] = $makeNavItem('accueil', SECTION_LABELS['accueil'], SECTION_ICONS['accueil']);
-    foreach (['bacentas', 'centres', 'cultes', 'basontas', 'nouveaux_membres', 'generale', 'bergers',
-              'agenda', 'classes', 'rapports', 'budgetBus', 'finances',
+    foreach ([            'bacentas', 'centres', 'cultes', 'basontas', 'nouveaux_membres', 'nouveau_membre_analytics', 'generale', 'user_analytics', 'user_structure', 'bergers',
+              'agenda', 'assiduite', 'classes', 'rapports', 'rapport_jour_analytics', 'centre_health', 'budgetBus', 'finances',
               'parametres', 'albums'] as $key) {
         $navItems[$key] = $makeNavItem(
             $key,

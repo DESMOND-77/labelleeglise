@@ -241,6 +241,14 @@ class RapportSuiviController extends Controller
         }
 
         $daily = $data['daily'];
+        $statusEvolution = $this->statusEvolutionChartData(
+            $data['status_series'],
+            (string) $period['kind'],
+            (string) $period['from'],
+            (string) $period['to']
+        );
+        $centreOverdue = $this->overdueByStructureChartData($data['centre_status']);
+        $bacentaStatus = $this->statusByStructureChartData($data['bacenta_status']);
         $charts = [
             'rapport' => [
                 'evolution' => [
@@ -264,6 +272,15 @@ class RapportSuiviController extends Controller
                         $data['by_status']['cancelled'],
                     ],
                 ],
+                'status_evolution' => $statusEvolution,
+                'centre_overdue' => $centreOverdue,
+                'bacenta_status' => $bacentaStatus,
+                'completion_gauge' => [
+                    'rate' => $data['current']['completion_rate'],
+                ],
+                'punctuality_gauge' => [
+                    'rate' => $data['current']['punctuality_rate'],
+                ],
             ],
         ];
 
@@ -277,6 +294,106 @@ class RapportSuiviController extends Controller
             'configProblems' => $configProblems,
             'failedReminders' => $isAdmin ? rapport_reminder_service()->failedCount() : 0,
         ]), $charts);
+    }
+
+    /** @param array<int,array<string,mixed>> $rows @return array<string,mixed> */
+    private function statusEvolutionChartData(array $rows, string $kind, string $from, string $to): array
+    {
+        $statuses = ['pending', 'due', 'overdue', 'filled_on_time', 'filled_late', 'cancelled'];
+        $buckets = [];
+        foreach ($rows as $row) {
+            $day = (string) $row['day'];
+            $bucket = $day;
+            if ($kind === 'month') {
+                $bucket = date('o-W', strtotime($day));
+            } elseif ($kind === 'custom' && (strtotime($to) - strtotime($from)) > 31 * 86400) {
+                $bucket = date('Y-m', strtotime($day));
+            }
+            $status = (string) $row['status'];
+            if (!in_array($status, $statuses, true)) {
+                continue;
+            }
+            $buckets[$bucket][$status] = ($buckets[$bucket][$status] ?? 0) + (int) $row['total'];
+        }
+        ksort($buckets);
+        $labels = array_map(static function ($bucket) use ($kind) {
+            if ($kind === 'month' && preg_match('/^\d{4}-W\d{2}$/', $bucket)) {
+                return 'S' . substr($bucket, -2);
+            }
+            if (preg_match('/^\d{4}-\d{2}$/', $bucket)) {
+                return date('m/Y', strtotime($bucket . '-01'));
+            }
+            return date('d/m', strtotime($bucket));
+        }, array_keys($buckets));
+        $datasets = [];
+        foreach ($statuses as $status) {
+            $datasets[$status] = array_map(
+                static fn($bucket) => (int) ($buckets[$bucket][$status] ?? 0),
+                array_keys($buckets)
+            );
+        }
+        return ['labels' => $labels, 'datasets' => $datasets];
+    }
+
+    /** @param array<int,array<string,mixed>> $rows @return array<string,mixed> */
+    private function overdueByStructureChartData(array $rows): array
+    {
+        $byName = [];
+        foreach ($rows as $row) {
+            $name = (string) $row['cible_nom'];
+            $status = (string) $row['status'];
+            $byName[$name][$status] = ($byName[$name][$status] ?? 0) + (int) $row['total'];
+        }
+        $data = [];
+        foreach ($byName as $name => $statuses) {
+            $denominator = array_sum($statuses) - ($statuses['cancelled'] ?? 0);
+            $rate = $denominator > 0 ? round(($statuses['overdue'] ?? 0) / $denominator * 100, 1) : 0.0;
+            $data[] = ['label' => $name, 'rate' => $rate];
+        }
+        usort($data, static fn($a, $b) => $b['rate'] <=> $a['rate']);
+        $data = array_slice($data, 0, 12);
+        return [
+            'labels' => array_column($data, 'label'),
+            'data' => array_column($data, 'rate'),
+        ];
+    }
+
+    /** @param array<int,array<string,mixed>> $rows @return array<string,mixed> */
+    private function statusByStructureChartData(array $rows): array
+    {
+        $statuses = ['pending', 'due', 'overdue', 'filled_on_time', 'filled_late', 'cancelled'];
+        $byName = [];
+        foreach ($rows as $row) {
+            $name = (string) $row['cible_nom'];
+            $status = (string) $row['status'];
+            if (!in_array($status, $statuses, true)) {
+                continue;
+            }
+            $byName[$name][$status] = ($byName[$name][$status] ?? 0) + (int) $row['total'];
+        }
+        $totals = [];
+        foreach ($byName as $name => $statusesForName) {
+            $totals[$name] = array_sum($statusesForName);
+        }
+        arsort($totals);
+        $topByName = [];
+        foreach (array_keys(array_slice($totals, 0, 12, true)) as $name) {
+            $topByName[$name] = $byName[$name];
+        }
+        $byName = $topByName;
+        $datasets = [];
+        foreach ($statuses as $status) {
+            $datasets[$status] = [];
+        }
+        foreach ($byName as $statusesForName) {
+            $total = array_sum($statusesForName);
+            foreach ($statuses as $status) {
+                $datasets[$status][] = $total > 0
+                    ? round(($statusesForName[$status] ?? 0) / $total * 100, 1)
+                    : 0.0;
+            }
+        }
+        return ['labels' => array_keys($byName), 'datasets' => $datasets];
     }
 
     /* ================= Classement ================= */

@@ -12,6 +12,71 @@ use App\Core\Query;
  */
 class NouveauMembreRepository
 {
+    /** Analytique Akwaba : entonnoir, statuts actuels, conversion responsable. */
+    public function analytics(
+        string $from,
+        string $to,
+        ?int $responsableId = null,
+        ?int $centreId = null,
+        ?int $bacentaId = null
+    ): array {
+        $params = [$from, $to];
+        $where = "nm.date_premiere_visite BETWEEN ? AND ?";
+        if ($responsableId !== null && $responsableId > 0) {
+            $where .= ' AND nm.responsable_id = ?';
+            $params[] = $responsableId;
+        }
+        if ($centreId !== null && $centreId > 0) {
+            $where .= ' AND u.bacenta_id IN (SELECT id FROM bacentas WHERE centre_id = ?)';
+            $params[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        $base = "FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id WHERE $where";
+        $entry = (int) Query::value("SELECT COUNT(*) $base", $params);
+        $enSuivi = (int) Query::value(
+            "SELECT COUNT(*) $base AND nm.statut IN ('en_suivi','pret_integration','integre')",
+            $params
+        );
+        $pret = (int) Query::value(
+            "SELECT COUNT(*) $base AND nm.statut IN ('pret_integration','integre')",
+            $params
+        );
+        $integre = (int) Query::value(
+            "SELECT COUNT(*) $base AND nm.statut = 'integre'",
+            $params
+        );
+        $statusRows = Query::all(
+            "SELECT nm.statut, COUNT(*) AS total $base GROUP BY nm.statut",
+            $params
+        );
+        $conversion = Query::all(
+            "SELECT COALESCE(r.id, 0) AS responsable_id,
+                    COALESCE(CONCAT(r.prenom, ' ', r.nom), 'Non attribué') AS responsable_nom,
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN nm.statut = 'integre' THEN 1 ELSE 0 END) AS integrated
+               FROM nouveaux_membres nm
+               JOIN users u ON u.id = nm.user_id
+               LEFT JOIN users r ON r.id = nm.responsable_id
+              WHERE $where
+              GROUP BY responsable_id, responsable_nom
+              ORDER BY (integrated / total) DESC, total DESC, responsable_nom",
+            $params
+        );
+        return [
+            'funnel' => [
+                'nouveau' => $entry,
+                'en_suivi' => $enSuivi,
+                'pret_integration' => $pret,
+                'integre' => $integre,
+            ],
+            'statuses' => $statusRows,
+            'conversion' => $conversion,
+        ];
+    }
+
     public function create(int $userId, array $data): int
     {
         return Query::run(

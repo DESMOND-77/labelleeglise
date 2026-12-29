@@ -16,6 +16,7 @@ use App\Repositories\CentreRepository;
 use App\Repositories\BacentaRepository;
 use App\Repositories\BasontaRepository;
 use App\Repositories\CulteRepository;
+use App\Repositories\EvenementRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\MemberRepository;
 use App\Repositories\AttendanceRepository;
@@ -53,6 +54,9 @@ function get_basonta(int $id): ?array { return _repo(BasontaRepository::class)->
 function get_cultes(): array { return _repo(CulteRepository::class)->all(); }
 function get_culte(int $id): ?array { return _repo(CulteRepository::class)->find($id); }
 function get_culte_bacentas(int $culteId): array { return _repo(CulteRepository::class)->bacentas($culteId); }
+function get_evenements(): array { return _repo(EvenementRepository::class)->all(); }
+function centre_health_service(): \App\Services\CentreHealthService { return _repo(\App\Services\CentreHealthService::class); }
+function user_structure_service(): \App\Services\UserStructureService { return _repo(\App\Services\UserStructureService::class); }
 
 /* ---------- Membres ---------- */
 

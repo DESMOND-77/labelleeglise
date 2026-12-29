@@ -16,7 +16,7 @@ Statut : **audit réalisé en lecture seule ; aucun fichier, route, table ou mig
 - **Routage :** paramètre `?page=xxx` (GET) et `?action=xxx` (POST) dispatchés par `App\Core\Router` (`app/Core/Router.php`) via la table déclarée dans `Routes/web.php`. **Aucune réécriture d'URL** : les URLs sont `index.php?page=…`. `.htaccess` force HTTPS, bloque les dossiers applicatifs (`app/`, `Config/`, `Database/`, `Routes/`, `Storage/`, `Views/`…), désactive `display_errors`, pose des en-têtes de sécurité.
 - **Couches strictes :** Controllers (`app/Controllers`) → Services (`app/Services`) → Repositories (`app/Repositories`, tout le SQL) → `App\Core\Query` (PDO, requêtes préparées) → Views (`Views/`). Compat (`app/Compat`) expose des fonctions globales aux vues anciennes.
 - **Auth / rôles :** `app/Auth/` (`AuthenticationService`, `RbacService`, `AuthorizationService`, `AuthorizationMiddleware`). Rôles `admin/leader/assistant/pasteur/reverant/berger/ms/membre/responsable(legacy)` ; permissions dans `Config/permissions.php` ; périmètres via la table `responsibilities`. Les comptes `pending`/`not_verified`/`disabled` **ne peuvent pas ouvrir de session** (`AuthenticationService::authenticate()` retourne une raison sans créer de session) - un visiteur « compte non activé » est donc toujours anonyme et voit la landing.
-- **Stockage :** MySQL/MariaDB (`la_belle_eglise_db`), schéma idempotent en blocs numérotés 1–15 dans `Database/Migrations/2024_01_01_000000_create_schema.php` (le bloc 15 est celui du site public). Aucune migration n'est lancée à cette étape.
+- **Stockage :** MySQL/MariaDB (`la_belle_eglise_db`), schéma idempotent en blocs numérotés 1-15 dans `Database/Migrations/2024_01_01_000000_create_schema.php` (le bloc 15 est celui du site public). Aucune migration n'est lancée à cette étape.
 - **Statiques :** CSS modulaire `assets/css/*.css` (variables `variables.css`), JS vanilla `assets/js/`, fonts et FontAwesome **vendus localement** (`assets/vendor/`), images `assets/images/` (logo.png, pasteur-bg.jpg, favicons, webmanifest), photos uploadées `uploads/` (exécution PHP désactivée par `.htaccess`).
 - **Pages d'erreur :** `errors/400.html`…`500.html` + `error.css` existent.
 - **Tests :** aucun framework de test ; la vérification projet est `php -l` + scripts d'assertion jetables (`php -d zend.assertions=1`).
@@ -75,17 +75,17 @@ Table de la spec §3.3 complétée. **Aucune valeur inconnue n'est remplacée pa
 | Message | slogan, vision, mission, valeurs, croyances, histoire | `presentation.accroche` (sert d'accroche hero), `presentation.histoire` | Partiel (textes démo en base possible) | Champ `slogan` + `accueil_texte` (clé/valeur `site_settings`, sans migration) ; **relecture/remplacement des textes démo** | **Bloquant** (slogan) / Lancement (histoire) |
 | Centres | nom, adresse, quartier, ville, GPS, photo, statut | `centres` (+colonnes publiques bloc 15), `centres_presentation.intro/photo` | Oui | Saisie admin (`?page=site_public`) ; **coordonnées GPS absentes** (non utilisées sans carte intégrée) | **Bloquant** (adresse) |
 | Horaires des cultes | jours/heures par centre, fuseau | `centre_horaires` (par centre), `Config/app.php` timezone | Oui | Saisie admin ; mention du fuseau à l'affichage (décision) | **Bloquant** |
-| Accès aux centres | entrée, stationnement, transports, PMR | **Absent** | – | Champs optionnels par centre (ajout ultérieur) ou texte statique fourni | Ultérieur |
+| Accès aux centres | entrée, stationnement, transports, PMR | **Absent** | - | Champs optionnels par centre (ajout ultérieur) ou texte statique fourni | Ultérieur |
 | Contacts | téléphone, e-mail, WhatsApp | `site_settings` + colonnes par centre | Oui | Saisie admin (format validé serveur) | **Bloquant** |
 | Responsables publics | équipe pastorale, responsables de centre, photos, autorisations | `equipe` (+`publie`), `centres_presentation.direction` (texte interne, non public) | Partiel | Interrupteur `publie` déjà admin ; **responsable de centre : aucun champ public - ne pas exposer `responsable_id`** ; ajouter un champ texte public optionnel si l'église le souhaite | Optionnel au lancement |
 | Ministères et activités | Basontas/Bacentas : description, public, horaire, contact | `bacentas`, `basontas` (nom, responsable, horaires internes) | Non en l'état | **Ajout `description_publique` + `publie`** (bloc 16) si la section 4.6 est voulue ; jamais de liste de membres ; Bacenta = prière, Basonta = groupe/service (spec 4.6) | Optionnel au lancement (décision) |
 | Événements | titre, date/heure, lieu, description, affiche, inscription, statut | `evenements` (`publie`, `description`, `lieu`, dates) | Oui | Déjà publié via admin ; **affiche et lien d'inscription absents** (à ajouter si besoin) | Optionnel au lancement |
 | Prédications et directs | titre, intervenant, date, couverture, liens, direct | `site_settings.lien_direct` | Partiel | Clés `predication_titre/date/url` dans `site_settings` (sans migration) ; pas de médiathèque (spec : un lien suffit) | Optionnel au lancement |
 | Réseaux sociaux | comptes officiels | `site_settings.facebook/youtube/instagram` | Oui | Saisie admin ; autres réseaux non prévus (clé/valeur extensible) | Optionnel |
-| FAQ et première visite | tenue, durée, enfants, stationnement, PMR, langues, déroulement | **Absent** | – | Table `faq_publique` (bloc 16) + formulaire admin, **ou** contenu statique fourni ; accordéon clavier/lecteur d'écran (`landing.js`) | Optionnel au lancement |
-| Témoignages et photos | contenus approuvés, consentements | **Absent** | – | Aucun modèle ; ne pas créer sans processus de consentement | Ultérieur |
-| Dons | prestataire, moyens, usage | **Absent** | – | Un seul lien externe sécurisé (`lien_don`) **si** prestataire vérifié fourni | Ultérieur (jamais de simulation) |
-| Légal et mesure | mentions légales, confidentialité, analytique | **Absent** | – | Textes à fournir par l'église ; pages statiques publiques `mentions_legales`/`confidentialite` recommandées ; **aucun outil de mesure au lancement** (la confidentialité doit précéder toute mesure) | Optionnel (recommandé) |
+| FAQ et première visite | tenue, durée, enfants, stationnement, PMR, langues, déroulement | **Absent** | - | Table `faq_publique` (bloc 16) + formulaire admin, **ou** contenu statique fourni ; accordéon clavier/lecteur d'écran (`landing.js`) | Optionnel au lancement |
+| Témoignages et photos | contenus approuvés, consentements | **Absent** | - | Aucun modèle ; ne pas créer sans processus de consentement | Ultérieur |
+| Dons | prestataire, moyens, usage | **Absent** | - | Un seul lien externe sécurisé (`lien_don`) **si** prestataire vérifié fourni | Ultérieur (jamais de simulation) |
+| Légal et mesure | mentions légales, confidentialité, analytique | **Absent** | - | Textes à fournir par l'église ; pages statiques publiques `mentions_legales`/`confidentialite` recommandées ; **aucun outil de mesure au lancement** (la confidentialité doit précéder toute mesure) | Optionnel (recommandé) |
 
 **Endpoints réutilisables :** aucun endpoint JSON n'existe ni n'est nécessaire (SSR complet, pas d'API publique à créer - la spec 8.1 est satisfaite par construction : aucune donnée privée n'est lue par `PublicSiteRepository`).
 
@@ -118,7 +118,7 @@ Table de la spec §3.3 complétée. **Aucune valeur inconnue n'est remplacée pa
 **À modifier :**
 - `app/Services/PublicSiteService.php` - ajout : `slogan`, `accueil_texte`, `hero_image`+alt (même validation `safePhoto`), `lien_predication`(+titre/date), `lien_don`, FAQ, ministères (bacentas/basontas publiés) ; **règle du CTA** : cacher le CTA principal si aucune cible réelle (`#horaires`→centres publiés, sinon `#contact`→contact existant, sinon **pas de bouton** - jamais `#accueil`). Justification : spec 2 (aucun bouton décoratif), 4.2, 7.2.
 - `app/Repositories/PublicSiteRepository.php` - lectures additionnelles en liste blanche (`bacentas`/`basontas` avec `publie=1`, `faq_publique`). Aucune jointure vers tables privées. Justification : spec 4.6, 8.1.
-- `Views/pages/public/landing.php` + partials - hero enrichi (support visuel optionnel avec repli, phrase d'accueil), CTA en-tête, horaires + contact rapide + itinéraire, **horaires sur les cartes centres**, footer complet, accordéon FAQ. Justification : spec 4.1–4.5, 4.10, 4.13.
+- `Views/pages/public/landing.php` + partials - hero enrichi (support visuel optionnel avec repli, phrase d'accueil), CTA en-tête, horaires + contact rapide + itinéraire, **horaires sur les cartes centres**, footer complet, accordéon FAQ. Justification : spec 4.1-4.5, 4.10, 4.13.
 - `Views/layouts/public.php` - `og:image` quand `hero_image` validée, title enrichi (`nom - ville` si fourni). Justification : spec 8.4.
 - `assets/css/landing.css` - styles des nouveaux blocs (variables uniquement). `assets/js/landing.js` - accordéon FAQ (bouton `aria-expanded`, région `aria-live` si nécessaire), animations déjà gérées (`prefers-reduced-motion` respecté dans le CSS ✓).
 - `app/Controllers/AdminSiteController.php` + `Views/pages/admin_site_public.php` + `ActionsController` (cases existantes) - champs admin supplémentaires (slogan, texte d'accueil, image hero + alt, prédication, don, FAQ CRUD, bascules ministères). Justification : spec 7.4 (modification sans toucher au code).
@@ -206,28 +206,28 @@ PIED (SOCLE) : logo + nom · coordonnées · liens de sections · liens centres 
 | Phase | Fichiers ou modules concernés | Travaux | Dépendances | Critères de validation |
 | --- | --- | --- | --- | --- |
 | 1. Audit | - | Ce document (fait) | - | Livré, aucun fichier modifié |
-| 2. Validation | - | 5 données bloquantes + décisions D1–D9 | - | Liste signée par le responsable |
+| 2. Validation | - | 5 données bloquantes + décisions D1-D9 | - | Liste signée par le responsable |
 | 3. Structure publique & routage | `index.php`, `Routes/web.php` | Vérification (rien à changer sauf D7) | 2 | Critères 1, 2, 12 |
 | 4. Contenus & données | `site_settings`, `presentation`, `centres`, `centre_horaires` | Saisie des données bloquantes via `?page=site_public` ; **purge des textes démo** | 2 | Critère 4 |
 | 5. Design & composants v2 | `Views/pages/public/*`, `layouts/public.php`, `assets/css/landing.css`, `assets/js/landing.js` | Hero (visuel+slogan+accueil), CTA en-tête, horaires enrichis, horaires sur cartes centres, footer complet, correction CTA sans cible | 2, 3 | Critères 3, 5, 6, 7 |
 | 6. Données conditionnelles | Migration bloc 16 (si D5/D6), `PublicSiteRepository`, `PublicSiteService`, admin `site_public` | FAQ, ministères, prédication, (don si D9) | 2, 4 | Sections masquées sans données |
 | 7. SEO & données structurées | `layouts/public.php`, `PublicSiteService::jsonLd()`, `sitemap.xml`, `robots.txt` | Nœud `Church` racine, `og:image`, domaine réel | 3, 5 | Critère 8 (Rich Results Test) |
 | 8. Sécurité & compatibilité | tous les fichiers modifiés | `php -l`, échappement, validation serveur, HTTPS, revue des nouvelles clés | 5, 6 | Critère 10 |
-| 9. Tests & non-régression | scripts d'assertion | Plan G complet | 3–8 | Critères 1–12 |
+| 9. Tests & non-régression | scripts d'assertion | Plan G complet | 3-8 | Critères 1-12 |
 | 10. Production | `.env`, DNS | HTTPS, canonical, sauvegarde, vérification finale | 9 | Aucun contenu provisoire |
 
 **MVP (lancement) :** phases 3, 4, 5 + 7 (socle + exactitude). **Option au lancement :** phase 6 (FAQ, ministères, prédication) dès que les contenus sont fournis. **Évolution ultérieure :** témoignages, dons, formulaire de contact, cartes intégrées, PMR/accès.
 
 Détail par phase (tâches / livrables / risques / critères d'acceptation) :
 
-- **Ph. 2 (validation)** - livrable : décisions D1–D9 signées + contenus bloquants transmis. Risque : blocage total si le responsable ne fournit pas nom/logo/slogan/adresses/horaires/contacts (spec §11). Critère : checklist §11 spec cochée.
+- **Ph. 2 (validation)** - livrable : décisions D1-D9 signées + contenus bloquants transmis. Risque : blocage total si le responsable ne fournit pas nom/logo/slogan/adresses/horaires/contacts (spec §11). Critère : checklist §11 spec cochée.
 - **Ph. 3** - livrable : aucune modification attendue (routage déjà conforme) ; vérification documentée des 4 cas de session (anonyme privé, connecté, pending, admin). Risque : régression si l'on touche à `$publicPages` - ne touche qu'en cas D7. Critère : 200 sans écran de connexion.
 - **Ph. 4** - livrable : données réelles saisies dans `site_settings`/`centres`/`centre_horaires`/`presentation` (relecture des textes démo du seeder). Risque : texte démo publié (A.4-10) - **bloquant**. Critère : chaque champ public relu par le responsable.
 - **Ph. 5** - livrables : vues/partials, CSS, JS. Risques : accessibilité du menu (déjà OK) et du futur accordéon ; CLS (réserver `aspect-ratio` aux images). Critères : un seul H1 ; CTA absent sans cible ; aucun débordement horizontal à 320/375/768/1024/1440 px ; Lighthouse mobile.
 - **Ph. 6** - livrables : migration additive idempotentes (bloc 16) **uniquement si D5/D6 acceptés**, repo/service/admin. Risque : exposition accidentelle de membres - interdite par construction (lectures sur `nom`, `description_publique`, `publie` uniquement). Critère : section masquée quand vide.
 - **Ph. 7** - livrables : JSON-LD étendu, meta og. Critère : validateur Schema.org sans erreur ; sitemap/robots sur le vrai domaine.
 - **Ph. 8** - livrable : rapport `php -l` + assertion scripts. Critère : aucune fuite (grep du HTML/JSON rendu : aucun e-mail/nom de membre, aucune présence, aucun montant).
-- **Ph. 9–10** - voir G et F.
+- **Ph. 9-10** - voir G et F.
 
 ---
 
@@ -263,14 +263,14 @@ Pas de suite automatisée dans le dépôt : scripts d'assertion jetables (`php -
 
 | Bloc | Complexité | Charge indicative |
 | --- | --- | --- |
-| Ph. 2–4 validation + données | Faible (technique), **dépend entièrement de la réactivité du responsable** | 0,5–1 journée dev + attente contenu |
-| Ph. 5 design v2 (hero, horaires, cartes, footer, CTA) | Moyenne | 2–3 journées |
-| Ph. 6 sections conditionnelles (FAQ, ministères) | Moyenne (migration additive + admin) | 1–2 journées, **only if D5/D6** |
+| Ph. 2-4 validation + données | Faible (technique), **dépend entièrement de la réactivité du responsable** | 0,5-1 journée dev + attente contenu |
+| Ph. 5 design v2 (hero, horaires, cartes, footer, CTA) | Moyenne | 2-3 journées |
+| Ph. 6 sections conditionnelles (FAQ, ministères) | Moyenne (migration additive + admin) | 1-2 journées, **only if D5/D6** |
 | Ph. 7 SEO/JSON-LD | Faible | 0,5 journée |
-| Ph. 8–9 sécurité + tests | Faible à moyenne | 1 journée |
-| **Total développement** | | **≈ 5–8 journées**, contenu humain en sus |
+| Ph. 8-9 sécurité + tests | Faible à moyenne | 1 journée |
+| **Total développement** | | **≈ 5-8 journées**, contenu humain en sus |
 
-Alourdissent : formulaire de contact avec anti-spam + confidentialité (1–2 j. + relecture juridique), médiathèque de prédications (3+ j., déconseillé - spec : un lien suffit), cartes intégrées (1 j. + poids), module de dons/paiement (hors périmètre technique ici : dépend du prestataire), CMS plus riche (déconseillé, spec 7.4).
+Alourdissent : formulaire de contact avec anti-spam + confidentialité (1-2 j. + relecture juridique), médiathèque de prédications (3+ j., déconseillé - spec : un lien suffit), cartes intégrées (1 j. + poids), module de dons/paiement (hors périmètre technique ici : dépend du prestataire), CMS plus riche (déconseillé, spec 7.4).
 
 ---
 
@@ -335,7 +335,7 @@ Conformité 10.2 : le plan repose sur les fichiers réels (chemins vérifiés), 
 5. Libellé du CTA principal (« Planifier ma visite » proposé par défaut).
 6. **Contenu réel** de l'accroche et de l'histoire (les textes semés en démo ne doivent jamais être publiés).
 
-**Décisions techniques/contenu (D1–D9 ci-dessus) :**
+**Décisions techniques/contenu (D1-D9 ci-dessus) :**
 7. D1 confirmation route canonique (`/` + `?page=eglise`).
 8. D2 confirmation stratégie 301 pour les anciennes URL.
 9. D3 domaine de production (HTTPS) - sitemap/robots/canonical.

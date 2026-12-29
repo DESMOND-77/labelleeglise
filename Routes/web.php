@@ -27,11 +27,16 @@ use App\Controllers\PresenceController;
 use App\Controllers\CalendrierController;
 use App\Controllers\RapportController;
 use App\Controllers\RapportSuiviController;
+use App\Controllers\RapportJourAnalyticsController;
 use App\Controllers\ClasseController;
 use App\Controllers\BusController;
 use App\Controllers\PublicController;
 use App\Controllers\AdminSiteController;
 use App\Controllers\NouveauMembreController;
+use App\Controllers\NouveauMembreAnalyticsController;
+use App\Controllers\UserAnalyticsController;
+use App\Controllers\UserStructureController;
+use App\Controllers\CentreHealthController;
 use App\Controllers\AlbumController;
 use App\Controllers\PwaSyncController;
 
@@ -49,6 +54,7 @@ Router::get('action', ActionsController::class, 'getAction');
 /* ---------- Pages ---------- */
 Router::get('accueil', DashboardController::class, 'index');
 Router::get('recherche', DashboardController::class, 'search');
+Router::get('assiduite', DashboardController::class, 'assiduite');
 
 Router::get('apropos', AboutController::class, 'apropos');
 Router::get('centresPresentation', AboutController::class, 'centresPresentation');
@@ -75,7 +81,12 @@ Router::get('rapport_dashboard', RapportSuiviController::class, 'dashboard');
 Router::get('rapport_classement', RapportSuiviController::class, 'classement');
 Router::get('rapport_responsable', RapportSuiviController::class, 'responsable');
 Router::get('rapport_parametres', RapportSuiviController::class, 'parametres');
+Router::get('rapport_jour_analytics', RapportJourAnalyticsController::class, 'index');
 Router::get('nouveaux_membres', NouveauMembreController::class, 'index');
+Router::get('nouveau_membre_analytics', NouveauMembreAnalyticsController::class, 'index');
+Router::get('user_analytics', UserAnalyticsController::class, 'index');
+Router::get('user_structure', UserStructureController::class, 'index');
+Router::get('centre_health', CentreHealthController::class, 'index');
 Router::get('nouveau_membre', NouveauMembreController::class, 'dossier');
 Router::get('classes', ClasseController::class, 'index');
 Router::get('classe', ClasseController::class, 'detail');
