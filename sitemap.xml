@@ -10,15 +10,18 @@
     <loc>https://labelleeglise.com/index.php?page=eglise</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://labelleeglise.com/index.php?page=register</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://labelleeglise.com/index.php?page=albums</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>
