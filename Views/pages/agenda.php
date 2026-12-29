@@ -28,7 +28,7 @@ $renderPanel = static function (array $detail) {
           <?php foreach ($events as $e): ?>
             <li>
               <a href="<?= h(url('index.php', ['page' => 'calendrier', 'evt' => (int) $e['id']])) ?>">
-                <?php if (!empty($e['heure_debut'])): ?><span class="agenda-time"><?= h($e['heure_debut']) ?><?= !empty($e['heure_fin']) ? '–' . h($e['heure_fin']) : '' ?></span> <?php endif; ?>
+                <?php if (!empty($e['heure_debut'])): ?><span class="agenda-time"><?= h($e['heure_debut']) ?><?= !empty($e['heure_fin']) ? '-' . h($e['heure_fin']) : '' ?></span> <?php endif; ?>
                 <?= h((string) $e['nom']) ?>
               </a>
               <?php if (!empty($e['lieu'])): ?><span class="agenda-place"><?= h((string) $e['lieu']) ?></span><?php endif; ?>

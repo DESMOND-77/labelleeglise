@@ -755,11 +755,11 @@ class CalendrierService
         }
         $jour = (int) ($in['jour'] ?? 0);
         if ($jour < 1 || $jour > 31) {
-            $errors['jour'] = 'Jour invalide (1–31).';
+            $errors['jour'] = 'Jour invalide (1-31).';
         }
         $mois = (int) ($in['mois'] ?? 0);
         if ($mois < 1 || $mois > 12) {
-            $errors['mois'] = 'Mois invalide (1–12).';
+            $errors['mois'] = 'Mois invalide (1-12).';
         }
         $anneeRaw = trim((string) ($in['annee'] ?? ''));
         $annee = null;

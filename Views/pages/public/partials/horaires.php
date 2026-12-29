@@ -34,7 +34,7 @@
             <?php foreach ($c['horaires'] as $s): ?>
               <li>
                 <span class="lp-slot-label"><?= h($s['libelle']) ?></span>
-                <span class="lp-slot-time"><?= h($s['debut']) ?><?= $s['fin'] !== '' ? ' – ' . h($s['fin']) : '' ?></span>
+                <span class="lp-slot-time"><?= h($s['debut']) ?><?= $s['fin'] !== '' ? ' - ' . h($s['fin']) : '' ?></span>
                 <span class="lp-slot-days"><?= h($s['jours']) ?></span>
               </li>
             <?php endforeach; ?>

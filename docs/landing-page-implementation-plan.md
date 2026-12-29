@@ -56,20 +56,20 @@ Statut : audit réalisé en lecture seule, aucun code modifié. Rubriques A à J
 | Histoire | `presentation.histoire` | Oui, après relecture | Aucun | Lancement |
 | Vision / valeurs / croyances | `centres_presentation.vision` (par centre) | Partiel | Texte global à fournir | Optionnel |
 | Centres : nom, intro, photo | `centres`, `centres_presentation` | Oui | Droits des photos | Lancement |
-| Centres : adresse, quartier, ville, GPS, itinéraire | **Absent** | – | Nouvelles colonnes dans `centres` | **Bloquant** |
-| Horaires par centre, fuseau | **Absent** (fuseau dans `Config/app.php`) | – | Nouvelle table `centre_horaires` | **Bloquant** |
-| Accès, PMR, stationnement | Absent | – | Champs optionnels | Ultérieur |
-| Contacts (tél., e-mail, WhatsApp) | Absent | – | Table clé/valeur `site_settings` + colonnes par centre | **Bloquant** |
+| Centres : adresse, quartier, ville, GPS, itinéraire | **Absent** | - | Nouvelles colonnes dans `centres` | **Bloquant** |
+| Horaires par centre, fuseau | **Absent** (fuseau dans `Config/app.php`) | - | Nouvelle table `centre_horaires` | **Bloquant** |
+| Accès, PMR, stationnement | Absent | - | Champs optionnels | Ultérieur |
+| Contacts (tél., e-mail, WhatsApp) | Absent | - | Table clé/valeur `site_settings` + colonnes par centre | **Bloquant** |
 | Responsables / équipe pastorale | `equipe` | Après consentement | Indicateur de publication | Optionnel |
 | Chiffres `situation_*` | `centres_presentation` | À décider | Donnée interne ou publique ? | Optionnel |
 | Basontas / Bacentas | `basontas`, `bacentas` | Non (pas de description ni de drapeau public) | `publie` + `description_publique` ; Basonta = service, Bacenta = prière ; jamais de listes de membres | Optionnel |
 | Événements | `evenements` | Non en l'état | `publie`, `description`, `affiche`, `lien_inscription` | Optionnel |
-| Prédications / direct | Absent | – | Lien externe unique dans `site_settings` | Optionnel |
-| Réseaux sociaux | Absent | – | `site_settings` | Optionnel |
-| FAQ / première visite | Absent | – | Contenu à fournir | Optionnel |
-| Témoignages | Absent | – | Hors lancement | Ultérieur |
-| Dons | Absent | – | Hors lancement | Ultérieur |
-| Légal, analytique | Absent | – | Mentions légales et confidentialité avant tout formulaire ou mesure | Optionnel |
+| Prédications / direct | Absent | - | Lien externe unique dans `site_settings` | Optionnel |
+| Réseaux sociaux | Absent | - | `site_settings` | Optionnel |
+| FAQ / première visite | Absent | - | Contenu à fournir | Optionnel |
+| Témoignages | Absent | - | Hors lancement | Ultérieur |
+| Dons | Absent | - | Hors lancement | Ultérieur |
+| Légal, analytique | Absent | - | Mentions légales et confidentialité avant tout formulaire ou mesure | Optionnel |
 
 Aucun endpoint JSON n'existe ni n'est nécessaire : rendu côté serveur.
 
@@ -163,8 +163,8 @@ Aucun endpoint JSON n'existe ni n'est nécessaire : rendu côté serveur.
 
 | Phase | Fichiers | Travaux | Dépendances | Validation |
 | --- | --- | --- | --- | --- |
-| 1 Audit | – | Ce document | – | Livré |
-| 2 Validation | – | Décisions et données (§11 spec) | Responsable de l'église | Liste des décisions signée |
+| 1 Audit | - | Ce document | - | Livré |
+| 2 Validation | - | Décisions et données (§11 spec) | Responsable de l'église | Liste des décisions signée |
 | 3 Routage | `index.php`, `Routes/web.php`, `PublicController`, `AuthController`, login | `eglise`, `login`, `/` anonyme, redirections | 2 | Critères 1, 2, 12 |
 | 4 Migration | Schéma bloc 14, repo, service | Colonnes et tables, règle de publication | 2 | Migration rejouée sans perte |
 | 5 Design | `public.php`, partials, CSS, JS | Layout, sections, menu, accessibilité | 3 | Critères 3, 6, 7 |
@@ -249,7 +249,7 @@ Alourdissent : formulaire de contact avec anti-spam, carte intégrée, module de
 | 8 SEO | Phase 7 | Rich Results Test, sitemap |
 | 9 Performance | Phase 7 : images, scripts minimaux | Lighthouse |
 | 10 Confidentialité | Phase 4 : liste blanche de colonnes | Script de fuite sur le HTML |
-| 11 Formulaires | Hors MVP (N/A) | – |
+| 11 Formulaires | Hors MVP (N/A) | - |
 | 12 Non-régression | Phase 8 | Login, rôles, admin, routes protégées |
 
 ---

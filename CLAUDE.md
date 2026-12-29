@@ -113,7 +113,7 @@ page also needs `SECTION_LABELS` + `SECTION_ICONS` + `NAV_ORDER` entries in
 `Config/constants.php`.
 
 **Adding a table**: extend `Database/Migrations/2024_01_01_000000_create_schema.php`.
-`up()` is built from an initial `$schema` array (blocks 1–5) followed by
+`up()` is built from an initial `$schema` array (blocks 1-5) followed by
 **numbered appended blocks** (`/* ---- N. MODULE - … */`, currently up to 13),
 each idempotent: `CREATE TABLE IF NOT EXISTS`, or `ALTER TABLE` guarded by
 `column_exists($pdo, $t, $c)` / `index_exists($pdo, $t, $i)` (both defined in the

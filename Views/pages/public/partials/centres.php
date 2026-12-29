@@ -36,7 +36,7 @@
                 <?php foreach ($c['horaires'] as $s): ?>
                   <li>
                     <strong><?= h($s['libelle']) ?></strong>
-                    <span><?= h($s['jours']) ?>, <?= h($s['debut']) ?><?= $s['fin'] !== '' ? ' – ' . h($s['fin']) : '' ?></span>
+                    <span><?= h($s['jours']) ?>, <?= h($s['debut']) ?><?= $s['fin'] !== '' ? ' - ' . h($s['fin']) : '' ?></span>
                   </li>
                 <?php endforeach; ?>
               </ul>

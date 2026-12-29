@@ -41,7 +41,11 @@
       <?php foreach ($funnelSteps as $step): ?>
         <?php $pct = $entry > 0 ? round((int) $step['value'] / $entry * 100, 1) : 0.0; ?>
         <div class="nouveau-funnel-step" data-percent="<?= h((string) $pct) ?>">
-          <div class="nouveau-funnel-bar"><strong><?= h($step['label']) ?></strong><span><?= (int) $step['value'] ?> · <?= number_format($pct, 1, ',', ' ') ?> %</span></div>
+          <strong class="nouveau-funnel-label"><?= h($step['label']) ?></strong>
+          <div class="nouveau-funnel-track">
+            <div class="nouveau-funnel-bar"></div>
+          </div>
+          <span class="nouveau-funnel-value"><?= (int) $step['value'] ?> · <?= number_format($pct, 1, ',', ' ') ?> %</span>
         </div>
       <?php endforeach; ?>
     </div>
