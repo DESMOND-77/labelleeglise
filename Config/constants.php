@@ -58,6 +58,8 @@ define('SECTION_LABELS', [
     'cultes'             => 'Cultes',
     'basontas'           => 'Basontas',
     'nouveaux_membres'   => 'Nouveaux membres',
+    'nouveau_membre_analytics' => 'Entonnoir nouveaux membres',
+    'centre_health' => 'Santé des centres',
     'generale'           => 'Liste générale des membres',
     'bergers'            => 'Liste des bergers',
     'suiviBergers'       => 'Suivi Hebdo. des Bergers',
@@ -95,6 +97,8 @@ define('SECTION_ICONS', [
     'cultes'             => '<i class="fa-solid fa-hands-praying"></i>',
     'basontas'           => '<i class="fa-solid fa-microphone"></i>',
     'nouveaux_membres'   => '<i class="fa-solid fa-user-plus"></i>',
+    'nouveau_membre_analytics' => '<i class="fa-solid fa-filter-circle-dollar"></i>',
+    'centre_health' => '<i class="fa-solid fa-heart-pulse"></i>',
     'generale'           => '<i class="fa-solid fa-clipboard-list"></i>',
     'bergers'            => '<i class="fa-solid fa-people-roof"></i>',
     'suiviBergers'       => '<i class="fa-solid fa-calendar-days"></i>',
@@ -164,7 +168,7 @@ define('NAV_GROUPS', [
     'membres' => [
         'label' => 'Membres & équipes',
         'icon'  => 'fa-solid fa-users',
-        'items' => ['nouveaux_membres', 'generale', 'bergers'],
+        'items' => ['nouveaux_membres', 'nouveau_membre_analytics', 'generale', 'bergers'],
     ],
     'activites' => [
         'label' => 'Activités',
@@ -174,7 +178,7 @@ define('NAV_GROUPS', [
     'gestion' => [
         'label' => 'Gestion & finances',
         'icon'  => 'fa-solid fa-briefcase',
-        'items' => ['rapports', 'rapport_jour_analytics', 'budgetBus', 'finances'],
+        'items' => ['rapports', 'rapport_jour_analytics', 'centre_health', 'budgetBus', 'finances'],
     ],
     'administration' => [
         'label' => 'Administration',

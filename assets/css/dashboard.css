@@ -255,6 +255,11 @@
   min-height: 38px;
 }
 
+.health-heat.heat-1 { background: rgba(43,58,103,.08); }
+.health-heat.heat-2 { background: rgba(43,58,103,.22); }
+.health-heat.heat-3 { background: rgba(43,58,103,.42); color: #fff; }
+.health-heat.heat-4 { background: rgba(43,58,103,.68); color: #fff; }
+
 .mini-charts-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

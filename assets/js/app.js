@@ -314,6 +314,63 @@
       structureChart("rapportJourBacentaChart", j.bacentas, "Fréquentation par Bacenta");
     }
 
+    if (charts.nouveauMembreAnalytics) {
+      var n = charts.nouveauMembreAnalytics;
+      makeChart("nouveauMembreFunnelChart", {
+        type: "bar",
+        data: {
+          labels: n.funnelLabels,
+          datasets: [{ label: "Volume", data: n.funnelData, backgroundColor: ["#2B3A67", "#2F7F79", "#C9A84C", "#5E8C4A"], borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: { legend: { display: false }, title: { display: true, text: "Entonnoir d'intégration" } },
+          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+      makeChart("nouveauMembreStatusChart", {
+        type: "doughnut",
+        data: {
+          labels: n.statusLabels,
+          datasets: [{ data: n.statusData, backgroundColor: ["#2B3A67", "#2F7F79", "#C9A84C", "#5E8C4A"], borderWidth: 0 }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Répartition actuelle par statut" } } }
+      });
+      makeChart("nouveauMembreConversionChart", {
+        type: "bar",
+        data: {
+          labels: n.conversionLabels,
+          datasets: [{ label: "Taux de conversion (%)", data: n.conversionRates, backgroundColor: "#5E8C4A", borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: { legend: { display: false }, title: { display: true, text: "Taux de conversion par responsable" } },
+          scales: { x: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+        }
+      });
+    }
+
+    if (charts.centreHealth) {
+      var h = charts.centreHealth;
+      makeChart("centreHealthRadarChart", {
+        type: "radar",
+        data: {
+          labels: h.labels,
+          datasets: [
+            { label: h.selectedLabel, data: h.selected, borderColor: "#2B3A67", backgroundColor: "#2B3A6730", pointBackgroundColor: "#2B3A67" },
+            { label: "Moyenne tous centres", data: h.average, borderColor: "#C9A84C", backgroundColor: "#C9A84C20", pointBackgroundColor: "#C9A84C" }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "bottom" }, title: { display: true, text: "Scorecard de santé par Centre" } },
+          scales: { r: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+        }
+      });
+    }
+
     // Suivi hebdomadaire : % de réalisation par semaine
     if (charts.suivi) {
       makeChart("suiviChart", {
