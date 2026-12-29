@@ -64,12 +64,18 @@ $delta = static function ($value) {
     <div class="stat-value"><?= $fmtRate($current['completion_rate']) ?></div>
     <div class="suivi-kpi-delta <?= h($deltaCompletionClass) ?>"><?= h($deltaCompletion) ?> vs <?= h((string) $period['prev_label']) ?></div>
     <div class="stat-label"><?= (int) $current['submitted'] ?> / <?= (int) $current['expected'] ?> échéance(s)</div>
+    <div class="suivi-kpi-gauge">
+      <canvas id="rapportCompletionGauge" aria-label="Jauge du taux de réalisation"></canvas>
+    </div>
   </div>
   <div class="stat-card">
     <div class="stat-top"><span class="stat-label">Taux de ponctualité</span></div>
     <div class="stat-value"><?= $fmtRate($current['punctuality_rate']) ?></div>
     <div class="suivi-kpi-delta <?= h($deltaPunctualityClass) ?>"><?= h($deltaPunctuality) ?> vs <?= h((string) $period['prev_label']) ?></div>
     <div class="stat-label"><?= (int) $current['on_time'] ?> à temps / <?= (int) $current['expected'] ?> attendu(s)</div>
+    <div class="suivi-kpi-gauge">
+      <canvas id="rapportPunctualityGauge" aria-label="Jauge du taux de ponctualité"></canvas>
+    </div>
   </div>
   <div class="stat-card">
     <div class="stat-top"><span class="stat-label">Rapports soumis</span></div>
@@ -95,6 +101,18 @@ $delta = static function ($value) {
   <div class="chart-card">
     <h3 class="suivi-chart-title">Répartition par statut</h3>
     <canvas id="rapportStatusChart" aria-label="Répartition des échéances par statut"></canvas>
+  </div>
+  <div class="chart-card suivi-chart-wide">
+    <h3 class="suivi-chart-title">Évolution des statuts d’occurrences</h3>
+    <canvas id="rapportStatusEvolutionChart" aria-label="Évolution des statuts d’occurrences"></canvas>
+  </div>
+  <div class="chart-card">
+    <h3 class="suivi-chart-title">Taux de retard par Centre</h3>
+    <canvas id="rapportCentreOverdueChart" aria-label="Taux de retard par centre"></canvas>
+  </div>
+  <div class="chart-card suivi-chart-wide">
+    <h3 class="suivi-chart-title">Répartition des statuts par Bacenta</h3>
+    <canvas id="rapportBacentaStatusChart" aria-label="Répartition des statuts par bacenta"></canvas>
   </div>
 </div>
 

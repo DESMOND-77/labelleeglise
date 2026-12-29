@@ -9,6 +9,83 @@ use App\Core\Query;
  */
 class AttendanceRepository
 {
+    /** Analytique globale des présences, filtrée par période et périmètre. */
+    public function analytics(
+        string $from,
+        string $to,
+        ?int $centreId = null,
+        ?int $bacentaId = null,
+        ?int $culteId = null,
+        ?int $basontaId = null,
+        ?int $evenementId = null,
+        ?string $role = null
+    ): array {
+        $params = [$from, $to];
+        $where = "p.date_presence BETWEEN ? AND ?";
+        if ($centreId !== null && $centreId > 0) {
+            $where .= " AND (p.centre_id = ? OR p.bacenta_id IN (SELECT id FROM bacentas WHERE centre_id = ?))";
+            $params[] = $centreId;
+            $params[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= " AND p.bacenta_id = ?";
+            $params[] = $bacentaId;
+        }
+        if ($culteId !== null && $culteId > 0) {
+            $where .= " AND p.culte_id = ?";
+            $params[] = $culteId;
+        }
+        if ($basontaId !== null && $basontaId > 0) {
+            $where .= " AND p.basonta_id = ?";
+            $params[] = $basontaId;
+        }
+        if ($evenementId !== null && $evenementId > 0) {
+            $where .= " AND p.evenement_id = ?";
+            $params[] = $evenementId;
+        }
+        $roleJoin = '';
+        if ($role !== null && $role !== '') {
+            $roleJoin = ' JOIN users u ON u.id = p.user_id';
+            $where .= ' AND u.role = ?';
+            $params[] = $role;
+        }
+
+        $statusSeries = Query::all(
+            "SELECT p.date_presence AS day, p.statut, COUNT(*) AS total
+               FROM presences p$roleJoin
+              WHERE $where
+              GROUP BY p.date_presence, p.statut
+              ORDER BY p.date_presence, p.statut",
+            $params
+        );
+        $statusCounts = Query::all(
+            "SELECT p.statut, COUNT(*) AS total
+               FROM presences p$roleJoin
+              WHERE $where
+              GROUP BY p.statut",
+            $params
+        );
+        $ranking = Query::all(
+            "SELECT u.id, u.prenom, u.nom, u.role,
+                    SUM(CASE WHEN p.statut = 'present' THEN 1 ELSE 0 END) AS present_count,
+                    SUM(CASE WHEN p.statut = 'absent' THEN 1 ELSE 0 END) AS absent_count,
+                    SUM(CASE WHEN p.statut = 'excuse' THEN 1 ELSE 0 END) AS excuse_count,
+                    COUNT(*) AS total_count
+               FROM presences p
+               JOIN users u ON u.id = p.user_id
+              WHERE $where
+              GROUP BY u.id, u.prenom, u.nom, u.role
+              HAVING total_count > 0
+              ORDER BY (present_count / total_count) DESC, present_count DESC, u.nom, u.prenom",
+            $params
+        );
+        return [
+            'status_series' => $statusSeries,
+            'status_counts' => $statusCounts,
+            'ranking' => $ranking,
+        ];
+    }
+
     public function hasPresence(string $column, int $userId, int $entityId): bool
     {
         return (bool) Query::one("SELECT id FROM presences WHERE user_id = ? AND $column = ? LIMIT 1", [$userId, $entityId]);

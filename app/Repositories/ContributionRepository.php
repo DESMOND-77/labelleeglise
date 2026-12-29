@@ -55,6 +55,111 @@ class ContributionRepository
         return (int) Query::value("SELECT COALESCE(SUM(montant),0) FROM offrandes WHERE $col IS NOT NULL AND mois LIKE ?", [$year . '-%']);
     }
 
+    /** Données analytiques basées sur la date réelle de l'offrande. */
+    public function analytics(
+        string $from,
+        string $to,
+        ?int $centreId = null,
+        ?int $bacentaId = null,
+        string $granularity = 'month'
+    ): array {
+        $params = [$from, $to];
+        $scope = "o.date_offrande BETWEEN ? AND ?";
+        if ($centreId !== null && $centreId > 0) {
+            $scope .= " AND (o.centre_id = ? OR o.bacenta_id IN (SELECT id FROM bacentas WHERE centre_id = ?))";
+            $params[] = $centreId;
+            $params[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $scope .= " AND o.bacenta_id = ?";
+            $params[] = $bacentaId;
+        }
+
+        $bucketSql = match ($granularity) {
+            'day' => "DATE_FORMAT(o.date_offrande, '%Y-%m-%d')",
+            'week' => "DATE_FORMAT(DATE_SUB(o.date_offrande, INTERVAL WEEKDAY(o.date_offrande) DAY), '%Y-%m-%d')",
+            default => "DATE_FORMAT(o.date_offrande, '%Y-%m')",
+        };
+        $seriesParams = $params;
+        $series = Query::all(
+            "SELECT $bucketSql AS bucket,
+                    COALESCE(SUM(o.montant), 0) AS total
+               FROM offrandes o
+              WHERE $scope
+              GROUP BY bucket
+              ORDER BY bucket",
+            $seriesParams
+        );
+
+        $scopeParams = $params;
+        $scopeTotals = Query::all(
+            "SELECT CASE WHEN o.centre_id IS NOT NULL THEN 'centre' ELSE 'bacenta' END AS scope_type,
+                    COALESCE(SUM(o.montant), 0) AS total
+               FROM offrandes o
+              WHERE $scope
+                AND (o.centre_id IS NOT NULL OR o.bacenta_id IS NOT NULL)
+              GROUP BY scope_type",
+            $scopeParams
+        );
+
+        $centreParams = [$from, $to];
+        $centreScope = "o.date_offrande BETWEEN ? AND ?";
+        if ($centreId !== null && $centreId > 0) {
+            $centreScope .= " AND o.centre_id = ?";
+            $centreParams[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $centreScope .= " AND o.bacenta_id = ?";
+            $centreParams[] = $bacentaId;
+        }
+        $centres = Query::all(
+            "SELECT c.nom,
+                    COALESCE(SUM(o.montant), 0) AS sum_total,
+                    COALESCE(AVG(o.montant), 0) AS avg_total,
+                    COALESCE(MIN(o.montant), 0) AS min_total,
+                    COALESCE(MAX(o.montant), 0) AS max_total
+               FROM offrandes o
+               JOIN centres c ON c.id = o.centre_id
+              WHERE $centreScope
+                AND o.centre_id IS NOT NULL
+              GROUP BY c.id, c.nom
+              ORDER BY sum_total DESC, c.nom",
+            $centreParams
+        );
+
+        $bacentaParams = [$from, $to];
+        $bacentaScope = "o.date_offrande BETWEEN ? AND ?";
+        if ($centreId !== null && $centreId > 0) {
+            $bacentaScope .= " AND b.centre_id = ?";
+            $bacentaParams[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $bacentaScope .= " AND o.bacenta_id = ?";
+            $bacentaParams[] = $bacentaId;
+        }
+        $bacentas = Query::all(
+            "SELECT b.nom,
+                    COALESCE(SUM(o.montant), 0) AS sum_total,
+                    COALESCE(AVG(o.montant), 0) AS avg_total,
+                    COALESCE(MIN(o.montant), 0) AS min_total,
+                    COALESCE(MAX(o.montant), 0) AS max_total
+               FROM offrandes o
+               JOIN bacentas b ON b.id = o.bacenta_id
+              WHERE $bacentaScope
+                AND o.bacenta_id IS NOT NULL
+              GROUP BY b.id, b.nom
+              ORDER BY sum_total DESC, b.nom",
+            $bacentaParams
+        );
+
+        return [
+            'series' => $series,
+            'scope_totals' => $scopeTotals,
+            'centres' => $centres,
+            'bacentas' => $bacentas,
+        ];
+    }
+
     public function saveReportOffering(int $reportId, string $scopeType, int $scopeId, string $date, float $amount): void
     {
         Query::run('DELETE FROM offrandes WHERE rapport_id = ?', [$reportId]);

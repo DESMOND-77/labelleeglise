@@ -66,7 +66,7 @@ if ($scope && $scope['kind'] === 'berger') {
 } elseif ($user && $user['role'] === 'admin') {
     $navItems['accueil'] = $makeNavItem('accueil', SECTION_LABELS['accueil'], SECTION_ICONS['accueil']);
     foreach (['bacentas', 'centres', 'cultes', 'basontas', 'nouveaux_membres', 'generale', 'bergers',
-              'agenda', 'classes', 'rapports', 'budgetBus', 'finances',
+              'agenda', 'assiduite', 'classes', 'rapports', 'rapport_jour_analytics', 'budgetBus', 'finances',
               'parametres', 'albums'] as $key) {
         $navItems[$key] = $makeNavItem(
             $key,

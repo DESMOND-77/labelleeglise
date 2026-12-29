@@ -102,6 +102,218 @@
       });
     }
 
+    if (charts.financeAnalytics) {
+      var fa = charts.financeAnalytics;
+      var financeColors = ["#C9A84C", "#2B3A67"];
+      var moneyTick = function (v) { return Number(v).toLocaleString("fr-FR"); };
+
+      makeChart("financeMonthlyChart", {
+        type: "bar",
+        data: {
+          labels: fa.monthlyLabels,
+          datasets: [{ label: "Offrandes", data: fa.monthlyData, backgroundColor: "#2B3A67", borderRadius: 6 }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: "Évolution mensuelle - " + fa.periodLabel, align: "start", font: { size: 13 } }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: moneyTick } } }
+        }
+      });
+
+      makeChart("financeCumulativeChart", {
+        type: "line",
+        data: {
+          labels: fa.monthlyLabels,
+          datasets: [{
+            label: "Cumul",
+            data: fa.cumulativeData,
+            borderColor: "#C9A84C",
+            backgroundColor: "#C9A84C26",
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: "Offrandes cumulées - " + fa.periodLabel, align: "start", font: { size: 13 } }
+          },
+          scales: { y: { beginAtZero: true, ticks: { callback: moneyTick } } }
+        }
+      });
+
+      makeChart("financeScopeChart", {
+        type: "doughnut",
+        data: {
+          labels: fa.scopeLabels,
+          datasets: [{ data: fa.scopeData, backgroundColor: financeColors, borderWidth: 0 }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" },
+            title: { display: true, text: "Répartition Centres / Bacentas - " + fa.periodLabel, align: "start", font: { size: 13 } }
+          }
+        }
+      });
+
+      makeChart("financeCentreChart", {
+        type: "bar",
+        data: {
+          labels: fa.centreLabels,
+          datasets: [
+            { label: "Somme", data: fa.centreMetrics.map(function (m) { return m.sum; }), backgroundColor: "#2B3A67", borderRadius: 4 },
+            { label: "Moyenne", data: fa.centreMetrics.map(function (m) { return m.avg; }), backgroundColor: "#5E8C4A", borderRadius: 4 },
+            { label: "Min", data: fa.centreMetrics.map(function (m) { return m.min; }), backgroundColor: "#C9A84C", borderRadius: 4 },
+            { label: "Max", data: fa.centreMetrics.map(function (m) { return m.max; }), backgroundColor: "#B4533C", borderRadius: 4 }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" },
+            title: { display: true, text: "Offrandes par Centre", align: "start", font: { size: 13 } }
+          },
+          scales: { x: { beginAtZero: true, ticks: { callback: moneyTick } } }
+        }
+      });
+
+      makeChart("financeBacentaChart", {
+        type: "bar",
+        data: {
+          labels: fa.bacentaLabels,
+          datasets: [
+            { label: "Somme", data: fa.bacentaMetrics.map(function (m) { return m.sum; }), backgroundColor: "#C9A84C", borderRadius: 4 },
+            { label: "Moyenne", data: fa.bacentaMetrics.map(function (m) { return m.avg; }), backgroundColor: "#5E8C4A", borderRadius: 4 },
+            { label: "Min", data: fa.bacentaMetrics.map(function (m) { return m.min; }), backgroundColor: "#2B3A67", borderRadius: 4 },
+            { label: "Max", data: fa.bacentaMetrics.map(function (m) { return m.max; }), backgroundColor: "#B4533C", borderRadius: 4 }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" },
+            title: { display: true, text: "Offrandes par Bacenta", align: "start", font: { size: 13 } }
+          },
+          scales: { x: { beginAtZero: true, ticks: { callback: moneyTick } } }
+        }
+      });
+    }
+
+    if (charts.assiduite) {
+      var a = charts.assiduite;
+      makeChart("assiduiteStatusChart", {
+        type: "bar",
+        data: {
+          labels: a.labels,
+          datasets: [
+            { label: "Présents", data: a.status.present, backgroundColor: "#5E8C4A", borderRadius: 4 },
+            { label: "Absents", data: a.status.absent, backgroundColor: "#B4533C", borderRadius: 4 },
+            { label: "Excusés", data: a.status.excuse, backgroundColor: "#C9A84C", borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "bottom" }, title: { display: true, text: "Évolution des présences" } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+      makeChart("assiduiteRateChart", {
+        type: "line",
+        data: {
+          labels: a.labels,
+          datasets: [{ label: "Taux de présence", data: a.rates, borderColor: "#2B3A67", backgroundColor: "#2B3A6726", fill: true, tension: 0.35 }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false }, title: { display: true, text: "Taux de présence" } },
+          scales: { y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+        }
+      });
+      makeChart("assiduiteDistributionChart", {
+        type: "doughnut",
+        data: {
+          labels: ["Présents", "Absents", "Excusés"],
+          datasets: [{ data: a.counts, backgroundColor: ["#5E8C4A", "#B4533C", "#C9A84C"], borderWidth: 0 }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Répartition des statuts" } } }
+      });
+      makeChart("assiduiteRankingChart", {
+        type: "bar",
+        data: {
+          labels: a.rankingLabels,
+          datasets: [{ label: "Taux de présence (%)", data: a.rankingRates, backgroundColor: "#2B3A67", borderRadius: 6 }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: { legend: { display: false }, title: { display: true, text: "Classement d'assiduité" } },
+          scales: { x: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+        }
+      });
+    }
+
+    if (charts.rapportJourAnalytics) {
+      var j = charts.rapportJourAnalytics;
+      var moneyTick = function (v) { return Number(v).toLocaleString("fr-FR"); };
+      makeChart("rapportJourPresentsChart", {
+        type: "line",
+        data: { labels: j.labels, datasets: [{ label: "Présents", data: j.presents, borderColor: "#2B3A67", backgroundColor: "#2B3A6726", fill: true, tension: 0.35 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Évolution des présents" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("rapportJourCompositionChart", {
+        type: "bar",
+        data: {
+          labels: j.labels,
+          datasets: [
+            { label: "Adultes", data: j.adultes, backgroundColor: "#2B3A67", borderRadius: 4 },
+            { label: "Enfants", data: j.enfants, backgroundColor: "#C9A84C", borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Composition adultes / enfants" } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("rapportJourAnciensChart", {
+        type: "bar",
+        data: {
+          labels: j.labels,
+          datasets: [
+            { label: "Anciens", data: j.anciens, backgroundColor: "#5E8C4A", borderRadius: 4 },
+            { label: "Nouveaux", data: j.nouveaux, backgroundColor: "#B4533C", borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Composition anciens / nouveaux" } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("rapportJourNouveauxChart", {
+        type: "bar",
+        data: { labels: j.labels, datasets: [{ label: "Nouveaux venus", data: j.nouveaux, backgroundColor: "#B4533C", borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Évolution des nouveaux venus" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      function structureChart(id, data, title) {
+        makeChart(id, {
+          type: "bar",
+          data: {
+            labels: data.labels,
+            datasets: [
+              { label: "Somme", data: data.sum, backgroundColor: "#2B3A67", borderRadius: 4 },
+              { label: "Moyenne", data: data.avg, backgroundColor: "#5E8C4A", borderRadius: 4 },
+              { label: "Min", data: data.min, backgroundColor: "#C9A84C", borderRadius: 4 },
+              { label: "Max", data: data.max, backgroundColor: "#B4533C", borderRadius: 4 }
+            ]
+          },
+          options: { indexAxis: "y", responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: title } }, scales: { x: { beginAtZero: true, ticks: { callback: moneyTick } } } }
+        });
+      }
+      structureChart("rapportJourCentreChart", j.centres, "Fréquentation par Centre");
+      structureChart("rapportJourBacentaChart", j.bacentas, "Fréquentation par Bacenta");
+    }
+
     // Suivi hebdomadaire : % de réalisation par semaine
     if (charts.suivi) {
       makeChart("suiviChart", {
@@ -182,6 +394,102 @@ label: "% réalisation",
           options: { responsive: true, plugins: { legend: { position: "bottom" } } }
         });
       }
+
+      if (r.status_evolution) {
+        var statusLabels = {
+          pending: "À venir", due: "À remplir", overdue: "En retard",
+          filled_on_time: "Remplis à temps", filled_late: "Remplis en retard",
+          cancelled: "Annulés"
+        };
+        var statusColors = {
+          pending: muted, due: warn, overdue: danger, filled_on_time: ok,
+          filled_late: "#F5C04B", cancelled: "#A8A29E"
+        };
+        var statusDatasets = [];
+        Object.keys(statusLabels).forEach(function (status) {
+          statusDatasets.push({
+            label: statusLabels[status],
+            data: r.status_evolution.datasets[status],
+            backgroundColor: statusColors[status],
+            borderRadius: 3
+          });
+        });
+        makeChart("rapportStatusEvolutionChart", {
+          type: "bar",
+          data: { labels: r.status_evolution.labels, datasets: statusDatasets },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }
+            }
+          }
+        });
+      }
+
+      if (r.centre_overdue) {
+        makeChart("rapportCentreOverdueChart", {
+          type: "bar",
+          data: {
+            labels: r.centre_overdue.labels,
+            datasets: [{ label: "Taux de retard (%)", data: r.centre_overdue.data, backgroundColor: danger, borderRadius: 6 }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
+          }
+        });
+      }
+
+      if (r.bacenta_status) {
+        var bacentaDatasets = [];
+        Object.keys(statusLabels).forEach(function (status) {
+          bacentaDatasets.push({
+            label: statusLabels[status],
+            data: r.bacenta_status.datasets[status],
+            backgroundColor: statusColors[status],
+            borderRadius: 3
+          });
+        });
+        makeChart("rapportBacentaStatusChart", {
+          type: "bar",
+          data: { labels: r.bacenta_status.labels, datasets: bacentaDatasets },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { position: "bottom" } },
+            scales: {
+              x: { stacked: true, beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } },
+              y: { stacked: true }
+            }
+          }
+        });
+      }
+
+      function gaugeChart(id, rate, color) {
+        var value = rate === null ? 0 : Math.max(0, Math.min(100, Number(rate)));
+        makeChart(id, {
+          type: "doughnut",
+          data: {
+            labels: ["Réalisé", "Reste"],
+            datasets: [{ data: [value, 100 - value], backgroundColor: [color, muted], borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            aspectRatio: 2,
+            rotation: 270,
+            circumference: 180,
+            cutout: "72%",
+            plugins: { legend: { display: false }, tooltip: { enabled: false } }
+          }
+        });
+      }
+      if (r.completion_gauge) gaugeChart("rapportCompletionGauge", r.completion_gauge.rate, brand);
+      if (r.punctuality_gauge) gaugeChart("rapportPunctualityGauge", r.punctuality_gauge.rate, ok);
     }
 
     // Fiche profil : présence (donut)

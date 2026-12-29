@@ -73,6 +73,17 @@ class RapportJourService
         return $this->repo->list($centreId, $monthKey, $centreIds);
     }
 
+    public function analytics(
+        string $from,
+        string $to,
+        ?int $centreId = null,
+        ?int $bacentaId = null,
+        ?string $scopeType = null,
+        string $granularity = 'day'
+    ): array {
+        return $this->repo->analytics($from, $to, $centreId, $bacentaId, $scopeType, $granularity);
+    }
+
     /** @return list<array{id:int,nom:string}> */
     public function reportableBacentas(int $userId, int $centreId, bool $isAdmin = false): array
     {

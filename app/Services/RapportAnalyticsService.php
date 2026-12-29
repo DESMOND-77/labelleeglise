@@ -173,6 +173,19 @@ class RapportAnalyticsService
         foreach ($byStatusRows as $row) {
             $byStatus[(string) $row['status']] = (int) $row['total'];
         }
+        $statusSeries = $this->occurrences->statusSeries($period['from'], $period['to'], $pairs);
+        $centreStatus = $this->occurrences->statusByStructure(
+            $period['from'],
+            $period['to'],
+            $pairs,
+            'centre'
+        );
+        $bacentaStatus = $this->occurrences->statusByStructure(
+            $period['from'],
+            $period['to'],
+            $pairs,
+            'bacenta'
+        );
 
         $responsables = $this->withRates($this->occurrences->individualStats($period['from'], $period['to'], $pairs));
         usort($responsables, static function ($a, $b) {
@@ -211,8 +224,11 @@ class RapportAnalyticsService
             'delta_completion' => ($currentRate !== null && $previousRate !== null) ? round($currentRate - $previousRate, 1) : null,
             'delta_punctuality' => ($currentPunct !== null && $previousPunct !== null) ? round($currentPunct - $previousPunct, 1) : null,
             'daily' => $daily,
+            'status_series' => $statusSeries,
             'by_structure' => $byStructure,
             'by_status' => $byStatus,
+            'centre_status' => $centreStatus,
+            'bacenta_status' => $bacentaStatus,
             'responsables' => $responsables,
             'sans_responsable' => $sansResponsable,
         ];

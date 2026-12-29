@@ -19,6 +19,28 @@ class AttendanceService
         $this->cultes = $cultes ?? new CulteRepository();
     }
 
+    public function analytics(
+        string $from,
+        string $to,
+        ?int $centreId = null,
+        ?int $bacentaId = null,
+        ?int $culteId = null,
+        ?int $basontaId = null,
+        ?int $evenementId = null,
+        ?string $role = null
+    ): array {
+        return $this->attendance->analytics(
+            $from,
+            $to,
+            $centreId,
+            $bacentaId,
+            $culteId,
+            $basontaId,
+            $evenementId,
+            $role
+        );
+    }
+
     /**
      * @deprecated SP-3 - le pointage culte passe par pointOccurrence('cult', …).
      * Conservé pour compat (signature inchangée) ; délègue désormais à l'occurrence :
