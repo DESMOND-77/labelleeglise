@@ -61,6 +61,8 @@ define('SECTION_LABELS', [
     'nouveau_membre_analytics' => 'Entonnoir nouveaux membres',
     'centre_health' => 'Santé des centres',
     'generale'           => 'Liste générale des membres',
+    'user_analytics'     => 'Démographie & comptes',
+    'user_structure'     => 'Effectifs par structure',
     'bergers'            => 'Liste des bergers',
     'suiviBergers'       => 'Suivi Hebdo. des Bergers',
     'agenda'             => 'Agenda',
@@ -100,6 +102,8 @@ define('SECTION_ICONS', [
     'nouveau_membre_analytics' => '<i class="fa-solid fa-filter-circle-dollar"></i>',
     'centre_health' => '<i class="fa-solid fa-heart-pulse"></i>',
     'generale'           => '<i class="fa-solid fa-clipboard-list"></i>',
+    'user_analytics'     => '<i class="fa-solid fa-user-chart"></i>',
+    'user_structure'     => '<i class="fa-solid fa-sitemap"></i>',
     'bergers'            => '<i class="fa-solid fa-people-roof"></i>',
     'suiviBergers'       => '<i class="fa-solid fa-calendar-days"></i>',
     'bergerFiche'        => '<i class="fa-solid fa-clipboard-list"></i>',
@@ -168,7 +172,7 @@ define('NAV_GROUPS', [
     'membres' => [
         'label' => 'Membres & équipes',
         'icon'  => 'fa-solid fa-users',
-        'items' => ['nouveaux_membres', 'nouveau_membre_analytics', 'generale', 'bergers'],
+        'items' => ['nouveaux_membres', 'nouveau_membre_analytics', 'generale', 'user_analytics', 'user_structure', 'bergers'],
     ],
     'activites' => [
         'label' => 'Activités',

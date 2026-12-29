@@ -255,6 +255,36 @@
   min-height: 38px;
 }
 
+.nouveau-funnel {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+}
+
+.nouveau-funnel-step {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.nouveau-funnel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 14px;
+  color: #fff;
+  background: #2B3A67;
+  clip-path: polygon(4% 0,96% 0,100% 100%,0 100%);
+  transition: width var(--dur) var(--ease);
+}
+
+.nouveau-funnel-step:nth-child(2) .nouveau-funnel-bar { background: #2F7F79; }
+.nouveau-funnel-step:nth-child(3) .nouveau-funnel-bar { background: #C9A84C; }
+.nouveau-funnel-step:nth-child(4) .nouveau-funnel-bar { background: #5E8C4A; }
+
 .health-heat.heat-1 { background: rgba(43,58,103,.08); }
 .health-heat.heat-2 { background: rgba(43,58,103,.22); }
 .health-heat.heat-3 { background: rgba(43,58,103,.42); color: #fff; }

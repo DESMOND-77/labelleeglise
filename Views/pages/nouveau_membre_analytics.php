@@ -26,7 +26,26 @@
 </div>
 
 <div class="mini-charts-grid">
-  <div class="chart-card"><canvas id="nouveauMembreFunnelChart" aria-label="Entonnoir d'intégration"></canvas></div>
+  <div class="chart-card">
+    <h3>Entonnoir d'intégration</h3>
+    <div id="nouveauMembreFunnelChart" class="nouveau-funnel" aria-label="Entonnoir d'intégration">
+      <?php
+      $funnelSteps = [
+          ['label' => 'Nouveau', 'value' => (int) $funnel['nouveau']],
+          ['label' => 'En suivi', 'value' => (int) $funnel['en_suivi']],
+          ['label' => 'Prêt à intégrer', 'value' => (int) $funnel['pret_integration']],
+          ['label' => 'Intégré', 'value' => (int) $funnel['integre']],
+      ];
+      $entry = (int) $funnel['nouveau'];
+      ?>
+      <?php foreach ($funnelSteps as $step): ?>
+        <?php $pct = $entry > 0 ? round((int) $step['value'] / $entry * 100, 1) : 0.0; ?>
+        <div class="nouveau-funnel-step" data-percent="<?= h((string) $pct) ?>">
+          <div class="nouveau-funnel-bar"><strong><?= h($step['label']) ?></strong><span><?= (int) $step['value'] ?> · <?= number_format($pct, 1, ',', ' ') ?> %</span></div>
+        </div>
+      <?php endforeach; ?>
+    </div>
+  </div>
   <div class="chart-card"><canvas id="nouveauMembreStatusChart" aria-label="Répartition actuelle par statut"></canvas></div>
 </div>
 <div class="chart-card"><canvas id="nouveauMembreConversionChart" aria-label="Taux de conversion par responsable"></canvas></div>

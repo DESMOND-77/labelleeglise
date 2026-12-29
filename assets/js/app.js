@@ -316,18 +316,9 @@
 
     if (charts.nouveauMembreAnalytics) {
       var n = charts.nouveauMembreAnalytics;
-      makeChart("nouveauMembreFunnelChart", {
-        type: "bar",
-        data: {
-          labels: n.funnelLabels,
-          datasets: [{ label: "Volume", data: n.funnelData, backgroundColor: ["#2B3A67", "#2F7F79", "#C9A84C", "#5E8C4A"], borderRadius: 6 }]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          plugins: { legend: { display: false }, title: { display: true, text: "Entonnoir d'intégration" } },
-          scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
-        }
+      Array.prototype.forEach.call(document.querySelectorAll("#nouveauMembreFunnelChart .nouveau-funnel-step"), function (step, index) {
+        var pct = Number(n.funnelPercent[index] || 0);
+        step.style.width = Math.max(8, pct) + "%";
       });
       makeChart("nouveauMembreStatusChart", {
         type: "doughnut",
@@ -369,6 +360,77 @@
           scales: { r: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
         }
       });
+    }
+
+    if (charts.userAnalytics) {
+      var u = charts.userAnalytics;
+      makeChart("userInscriptionChart", {
+        type: "line",
+        data: { labels: u.labels, datasets: [{ label: "Inscriptions", data: u.inscriptions, borderColor: "#2B3A67", backgroundColor: "#2B3A6726", fill: true, tension: 0.35 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Évolution des inscriptions" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userCumulativeChart", {
+        type: "line",
+        data: { labels: u.labels, datasets: [{ label: "Comptes cumulés", data: u.cumulative, borderColor: "#C9A84C", backgroundColor: "#C9A84C26", fill: true, tension: 0.35 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Croissance cumulée" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userRoleChart", {
+        type: "bar",
+        data: { labels: u.roleLabels, datasets: [{ label: "Comptes", data: u.roleData, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+        options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Répartition par rôle" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userStatusChart", {
+        type: "doughnut",
+        data: { labels: u.statusLabels, datasets: [{ data: u.statusData, backgroundColor: ["#C9A84C", "#5E8C4A", "#B4533C"], borderWidth: 0 }] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Répartition par statut de compte" } } }
+      });
+      makeChart("userActivationChart", {
+        type: "bar",
+        data: {
+          labels: ["Vérifié + actif", "Vérifié + inactif", "Non vérifié + actif", "Non vérifié + inactif"],
+          datasets: [{ label: "Comptes", data: u.activationData, backgroundColor: ["#5E8C4A", "#C9A84C", "#2B3A67", "#B4533C"], borderRadius: 6 }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Activation et vérification email" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userVerificationDelayChart", {
+        type: "bar",
+        data: { labels: u.delayLabels, datasets: [{ label: "Comptes", data: u.delayData, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Délai de vérification email" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userSexChart", {
+        type: "doughnut",
+        data: { labels: u.sexLabels, datasets: [{ data: u.sexData, backgroundColor: ["#2B3A67", "#C9A84C", "#E7E0D1"], borderWidth: 0 }] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Répartition par sexe" } } }
+      });
+      makeChart("userAgeChart", {
+        type: "bar",
+        data: { labels: u.ageLabels, datasets: [{ label: "Comptes", data: u.ageData, backgroundColor: "#5E8C4A", borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Tranches d'âge" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userQuartierChart", {
+        type: "bar",
+        data: { labels: u.quartierLabels, datasets: [{ label: "Comptes", data: u.quartierData, backgroundColor: "#C9A84C", borderRadius: 6 }] },
+        options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Répartition par quartier" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+    }
+
+    if (charts.userStructure) {
+      var s = charts.userStructure;
+      function structureBar(id, labels, data, title) {
+        makeChart(id, {
+          type: "bar",
+          data: { labels: labels, datasets: [{ label: "Membres", data: data, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            plugins: { legend: { display: false }, title: { display: true, text: title } },
+            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+        });
+      }
+      structureBar("userBacentaStructureChart", s.bacentaLabels, s.bacentaData, "Effectifs par Bacenta");
+      structureBar("userCentreStructureChart", s.centreLabels, s.centreData, "Effectifs par Centre");
+      structureBar("userBasontaStructureChart", s.basontaLabels, s.basontaData, "Effectifs par Basonta");
     }
 
     // Suivi hebdomadaire : % de réalisation par semaine
@@ -527,12 +589,18 @@ label: "% réalisation",
       }
 
       function gaugeChart(id, rate, color) {
-        var value = rate === null ? 0 : Math.max(0, Math.min(100, Number(rate)));
+        var isNull = rate === null || rate === undefined;
+        var value = isNull ? 0 : Math.max(0, Math.min(100, Number(rate)));
+        var canvas = document.getElementById(id);
+        var label = canvas && canvas.parentElement ? canvas.parentElement.querySelector(".suivi-kpi-gauge-label") : null;
+        if (label) {
+          label.textContent = isNull ? "Non évalué" : Number(rate).toFixed(1).replace(".", ",") + " %";
+        }
         makeChart(id, {
           type: "doughnut",
           data: {
             labels: ["Réalisé", "Reste"],
-            datasets: [{ data: [value, 100 - value], backgroundColor: [color, muted], borderWidth: 0 }]
+            datasets: [{ data: isNull ? [0, 100] : [value, 100 - value], backgroundColor: [color, muted], borderWidth: 0 }]
           },
           options: {
             responsive: true,

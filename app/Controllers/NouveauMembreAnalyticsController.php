@@ -62,6 +62,13 @@ class NouveauMembreAnalyticsController extends Controller
             $conversionRates[] = $total > 0 ? round((int) $row['integrated'] / $total * 100, 1) : 0.0;
             $conversionTotals[] = $total;
         }
+        $entry = (int) $data['funnel']['nouveau'];
+        $funnelPercent = [
+            $entry > 0 ? 100.0 : 0.0,
+            $entry > 0 ? round((int) $data['funnel']['en_suivi'] / $entry * 100, 1) : 0.0,
+            $entry > 0 ? round((int) $data['funnel']['pret_integration'] / $entry * 100, 1) : 0.0,
+            $entry > 0 ? round((int) $data['funnel']['integre'] / $entry * 100, 1) : 0.0,
+        ];
         $charts = [
             'nouveauMembreAnalytics' => [
                 'funnelLabels' => ['Nouveau', 'En suivi', 'Prêt à intégrer', 'Intégré'],
@@ -71,6 +78,7 @@ class NouveauMembreAnalyticsController extends Controller
                     $data['funnel']['pret_integration'],
                     $data['funnel']['integre'],
                 ],
+                'funnelPercent' => $funnelPercent,
                 'statusLabels' => ['Nouveau', 'En suivi', 'Prêt à intégrer', 'Intégré'],
                 'statusData' => [
                     $statusCounts['nouveau'],

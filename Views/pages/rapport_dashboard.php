@@ -66,6 +66,7 @@ $delta = static function ($value) {
     <div class="stat-label"><?= (int) $current['submitted'] ?> / <?= (int) $current['expected'] ?> échéance(s)</div>
     <div class="suivi-kpi-gauge">
       <canvas id="rapportCompletionGauge" aria-label="Jauge du taux de réalisation"></canvas>
+      <span class="suivi-kpi-gauge-label"></span>
     </div>
   </div>
   <div class="stat-card">
@@ -75,6 +76,7 @@ $delta = static function ($value) {
     <div class="stat-label"><?= (int) $current['on_time'] ?> à temps / <?= (int) $current['expected'] ?> attendu(s)</div>
     <div class="suivi-kpi-gauge">
       <canvas id="rapportPunctualityGauge" aria-label="Jauge du taux de ponctualité"></canvas>
+      <span class="suivi-kpi-gauge-label"></span>
     </div>
   </div>
   <div class="stat-card">

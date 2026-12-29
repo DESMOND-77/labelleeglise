@@ -56,6 +56,7 @@ function get_culte(int $id): ?array { return _repo(CulteRepository::class)->find
 function get_culte_bacentas(int $culteId): array { return _repo(CulteRepository::class)->bacentas($culteId); }
 function get_evenements(): array { return _repo(EvenementRepository::class)->all(); }
 function centre_health_service(): \App\Services\CentreHealthService { return _repo(\App\Services\CentreHealthService::class); }
+function user_structure_service(): \App\Services\UserStructureService { return _repo(\App\Services\UserStructureService::class); }
 
 /* ---------- Membres ---------- */
 

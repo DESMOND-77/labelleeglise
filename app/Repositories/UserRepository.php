@@ -10,6 +10,256 @@ use App\Core\Database;
  */
 class UserRepository
 {
+    /** Analytique comptes / membres : inscriptions, cumul, rôle, statut. */
+    public function analytics(
+        string $from,
+        string $to,
+        string $granularity = 'month',
+        ?string $role = null,
+        ?string $accountStatus = null,
+        ?int $bacentaId = null
+    ): array {
+        $params = [$from, $to];
+        $where = "u.created_at >= ? AND u.created_at < DATE_ADD(?, INTERVAL 1 DAY)";
+        if ($role !== null && $role !== '') {
+            $where .= ' AND u.role = ?';
+            $params[] = $role;
+        }
+        if ($accountStatus !== null && $accountStatus !== '') {
+            $where .= ' AND u.account_status = ?';
+            $params[] = $accountStatus;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        $bucketSql = match ($granularity) {
+            'day' => "DATE_FORMAT(u.created_at, '%Y-%m-%d')",
+            'week' => "DATE_FORMAT(DATE_SUB(u.created_at, INTERVAL WEEKDAY(u.created_at) DAY), '%Y-%m-%d')",
+            default => "DATE_FORMAT(u.created_at, '%Y-%m')",
+        };
+        $series = Query::all(
+            "SELECT $bucketSql AS bucket, COUNT(*) AS total
+               FROM users u
+              WHERE $where
+              GROUP BY bucket
+              ORDER BY bucket",
+            $params
+        );
+        $roleRows = Query::all(
+            "SELECT u.role, COUNT(*) AS total FROM users u WHERE $where GROUP BY u.role ORDER BY total DESC, u.role",
+            $params
+        );
+        $statusRows = Query::all(
+            "SELECT u.account_status, COUNT(*) AS total FROM users u WHERE $where GROUP BY u.account_status ORDER BY total DESC",
+            $params
+        );
+        $beforeParams = [$from];
+        $beforeWhere = "u.created_at < ?";
+        if ($role !== null && $role !== '') {
+            $beforeWhere .= ' AND u.role = ?';
+            $beforeParams[] = $role;
+        }
+        if ($accountStatus !== null && $accountStatus !== '') {
+            $beforeWhere .= ' AND u.account_status = ?';
+            $beforeParams[] = $accountStatus;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $beforeWhere .= ' AND u.bacenta_id = ?';
+            $beforeParams[] = $bacentaId;
+        }
+        $before = (int) Query::value(
+            "SELECT COUNT(*) FROM users u WHERE $beforeWhere",
+            $beforeParams
+        );
+        return [
+            'series' => $series,
+            'roles' => $roleRows,
+            'statuses' => $statusRows,
+            'before' => $before,
+        ];
+    }
+
+    /** Analytique démographique / activation : M-05 à M-09. */
+    public function demographicsAnalytics(
+        string $from,
+        string $to,
+        ?string $role = null,
+        ?string $accountStatus = null,
+        ?int $bacentaId = null
+    ): array {
+        $params = [$from, $to];
+        $where = "u.created_at >= ? AND u.created_at < DATE_ADD(?, INTERVAL 1 DAY)";
+        if ($role !== null && $role !== '') {
+            $where .= ' AND u.role = ?';
+            $params[] = $role;
+        }
+        if ($accountStatus !== null && $accountStatus !== '') {
+            $where .= ' AND u.account_status = ?';
+            $params[] = $accountStatus;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        $activation = Query::all(
+            "SELECT u.email_verified, u.compte_actif, u.account_status, COUNT(*) AS total
+               FROM users u
+              WHERE $where
+              GROUP BY u.email_verified, u.compte_actif, u.account_status",
+            $params
+        );
+        $verificationDelay = Query::all(
+            "SELECT TIMESTAMPDIFF(HOUR, u.created_at, u.email_verified_at) AS hours
+               FROM users u
+              WHERE $where AND u.email_verified_at IS NOT NULL",
+            $params
+        );
+        $sex = Query::all(
+            "SELECT COALESCE(u.sexe,'Non renseigné') AS sexe, COUNT(*) AS total
+               FROM users u
+              WHERE $where
+              GROUP BY sexe
+              ORDER BY total DESC, sexe",
+            $params
+        );
+        $ages = Query::all(
+            "SELECT u.date_naissance
+               FROM users u
+              WHERE $where",
+            $params
+        );
+        $quartiers = Query::all(
+            "SELECT COALESCE(NULLIF(TRIM(u.quartier),''),'Non renseigné') AS quartier, COUNT(*) AS total
+               FROM users u
+              WHERE $where
+              GROUP BY quartier
+              ORDER BY total DESC, quartier",
+            $params
+        );
+        return [
+            'activation' => $activation,
+            'verification_delay' => $verificationDelay,
+            'sex' => $sex,
+            'ages' => $ages,
+            'quartiers' => $quartiers,
+        ];
+    }
+
+    /** Effectifs actuels par Bacenta, Centre et Basonta. */
+    public function structureAnalytics(
+        ?string $role = null,
+        ?string $sexe = null,
+        ?int $centreId = null,
+        ?int $bacentaId = null
+    ): array {
+        $userWhere = '';
+        $params = [];
+        if ($role !== null && $role !== '') {
+            $userWhere .= ' AND u.role = ?';
+            $params[] = $role;
+        }
+        if ($sexe !== null && $sexe !== '') {
+            $userWhere .= " AND u.sexe = ?";
+            $params[] = $sexe;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $userWhere .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        $bacentaParams = $params;
+        $bacentaWhere = '';
+        if ($centreId !== null && $centreId > 0) {
+            $bacentaWhere = ' AND b.centre_id = ?';
+            $bacentaParams[] = $centreId;
+        }
+        $bacentas = Query::all(
+            "SELECT b.nom, COUNT(u.id) AS total
+               FROM bacentas b
+               LEFT JOIN users u ON u.bacenta_id = b.id$userWhere
+              WHERE 1 = 1$bacentaWhere
+              GROUP BY b.id, b.nom
+              ORDER BY total DESC, b.nom",
+            $bacentaParams
+        );
+        $sansBacentaParams = [];
+        $sansBacentaWhere = 'u.bacenta_id IS NULL';
+        if ($role !== null && $role !== '') {
+            $sansBacentaWhere .= ' AND u.role = ?';
+            $sansBacentaParams[] = $role;
+        }
+        if ($sexe !== null && $sexe !== '') {
+            $sansBacentaWhere .= ' AND u.sexe = ?';
+            $sansBacentaParams[] = $sexe;
+        }
+        $sansBacenta = (int) Query::value(
+            "SELECT COUNT(*) FROM users u WHERE $sansBacentaWhere",
+            $sansBacentaParams
+        );
+        $bacentas[] = ['nom' => 'Sans Bacenta', 'total' => $sansBacenta];
+
+        $centreParams = $params;
+        $centreWhere = '';
+        if ($centreId !== null && $centreId > 0) {
+            $centreWhere = ' AND c.id = ?';
+            $centreParams[] = $centreId;
+        }
+        $centres = Query::all(
+            "SELECT c.nom, COUNT(u.id) AS total
+               FROM centres c
+               LEFT JOIN bacentas b ON b.centre_id = c.id
+               LEFT JOIN users u ON u.bacenta_id = b.id$userWhere
+              WHERE 1 = 1$centreWhere
+              GROUP BY c.id, c.nom
+              ORDER BY total DESC, c.nom",
+            $centreParams
+        );
+        $sansCentreParams = [];
+        $sansCentreWhere = "(u.bacenta_id IS NULL OR NOT EXISTS (
+            SELECT 1 FROM bacentas b WHERE b.id = u.bacenta_id
+        ))";
+        if ($role !== null && $role !== '') {
+            $sansCentreWhere .= ' AND u.role = ?';
+            $sansCentreParams[] = $role;
+        }
+        if ($sexe !== null && $sexe !== '') {
+            $sansCentreWhere .= ' AND u.sexe = ?';
+            $sansCentreParams[] = $sexe;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $sansCentreWhere .= ' AND u.bacenta_id = ?';
+            $sansCentreParams[] = $bacentaId;
+        }
+        $sansCentre = (int) Query::value(
+            "SELECT COUNT(*) FROM users u WHERE $sansCentreWhere",
+            $sansCentreParams
+        );
+        $centres[] = ['nom' => 'Sans Centre', 'total' => $sansCentre];
+
+        $basontaParams = $params;
+        $basontaWhere = '';
+        if ($centreId !== null && $centreId > 0) {
+            $basontaWhere = ' AND b.centre_id = ?';
+            $basontaParams[] = $centreId;
+        }
+        $basontas = Query::all(
+            "SELECT bo.nom, COUNT(DISTINCT ub.user_id) AS total
+               FROM basontas bo
+               LEFT JOIN users_basontas ub ON ub.basonta_id = bo.id
+               LEFT JOIN users u ON u.id = ub.user_id$userWhere
+               LEFT JOIN bacentas b ON b.id = u.bacenta_id
+              WHERE 1 = 1$basontaWhere
+              GROUP BY bo.id, bo.nom
+              ORDER BY total DESC, bo.nom",
+            $basontaParams
+        );
+        return [
+            'bacentas' => $bacentas,
+            'centres' => $centres,
+            'basontas' => $basontas,
+        ];
+    }
+
     public function find(int $id): ?array
     {
         return Query::one('SELECT * FROM users WHERE id = ?', [$id]);
