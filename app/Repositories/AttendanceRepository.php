@@ -76,7 +76,12 @@ class AttendanceRepository
               WHERE $where
               GROUP BY u.id, u.prenom, u.nom, u.role
               HAVING total_count > 0
-              ORDER BY (present_count / total_count) DESC, present_count DESC, u.nom, u.prenom",
+              ORDER BY (
+                    SUM(CASE WHEN p.statut = 'present' THEN 1 ELSE 0 END)
+                    / COUNT(*)
+                ) DESC,
+                SUM(CASE WHEN p.statut = 'present' THEN 1 ELSE 0 END) DESC,
+                u.nom, u.prenom",
             $params
         );
         return [

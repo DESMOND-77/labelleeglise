@@ -62,7 +62,11 @@ class NouveauMembreRepository
                LEFT JOIN users r ON r.id = nm.responsable_id
               WHERE $where
               GROUP BY responsable_id, responsable_nom
-              ORDER BY (integrated / total) DESC, total DESC, responsable_nom",
+              ORDER BY (
+                    SUM(CASE WHEN nm.statut = 'integre' THEN 1 ELSE 0 END)
+                    / COUNT(*)
+                ) DESC,
+                COUNT(*) DESC, responsable_nom",
             $params
         );
         return [
