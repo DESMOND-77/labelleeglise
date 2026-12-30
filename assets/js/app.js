@@ -399,6 +399,67 @@ if (charts.accueilAnalytics) {
           scales: { x: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + "%"; } } } }
         }
       });
+      makeChart("nouveauMembreFirstVisitsChart", {
+        type: "line",
+        data: { labels: n.firstVisitsLabels, datasets: [{ label: "Premières visites", data: n.firstVisitsData, borderColor: "#2B3A67", backgroundColor: "#2B3A6726", fill: true, tension: .35 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Évolution des premières visites" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreIntegrationsChart", {
+        type: "line",
+        data: { labels: n.integrationLabels, datasets: [{ label: "Intégrations", data: n.integrationData, borderColor: "#5E8C4A", backgroundColor: "#5E8C4A26", fill: true, tension: .35 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Évolution des intégrations" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreFlowChart", {
+        type: "bar",
+        data: { labels: n.firstVisitsLabels, datasets: [
+          { label: "Premières visites", data: n.firstVisitsData, backgroundColor: "#2B3A67", borderRadius: 4 },
+          { label: "Intégrations", data: n.integrationData, backgroundColor: "#5E8C4A", borderRadius: 4 }
+        ] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Entrées vs intégrations" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreDelayChart", {
+        type: "bar",
+        data: { labels: n.delayLabels, datasets: [{ label: "Nouveaux membres", data: n.delayData, backgroundColor: "#C9A84C", borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Délai d'intégration" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreWorkloadChart", {
+        type: "bar",
+        data: {
+          labels: n.workloadLabels,
+          datasets: [
+            { label: "Nouveau", data: n.workload.nouveau, backgroundColor: "#2B3A67", borderRadius: 4 },
+            { label: "En suivi", data: n.workload.en_suivi, backgroundColor: "#2F7F79", borderRadius: 4 },
+            { label: "Prêt", data: n.workload.pret_integration, backgroundColor: "#C9A84C", borderRadius: 4 },
+            { label: "Intégré", data: n.workload.integre, backgroundColor: "#5E8C4A", borderRadius: 4 }
+          ]
+        },
+        options: { indexAxis: "y", responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Charge par responsable" } }, scales: { x: { stacked: true, beginAtZero: true, ticks: { precision: 0 } }, y: { stacked: true } } }
+      });
+      makeChart("nouveauMembreAssignedChart", {
+        type: "doughnut",
+        data: { labels: n.assigned.labels, datasets: [{ data: n.assigned.data, backgroundColor: ["#2B3A67", "#C9A84C"], borderWidth: 0 }] },
+        options: { responsive: true, plugins: { legend: { position: "bottom" }, title: { display: true, text: "Attribué / non attribué" } } }
+      });
+      makeChart("nouveauMembreIntegratorsChart", {
+        type: "bar",
+        data: { labels: n.integrators.labels, datasets: [{ label: "Intégrations", data: n.integrators.data, backgroundColor: "#5E8C4A", borderRadius: 6 }] },
+        options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Top intégrateurs" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreAttributionsChart", {
+        type: "line",
+        data: { labels: n.attributionLabels, datasets: [{ label: "Réattributions", data: n.attributionData, borderColor: "#C9A84C", backgroundColor: "#C9A84C26", fill: true, tension: .35 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Historique des réattributions" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreReattributionChart", {
+        type: "bar",
+        data: { labels: n.reattributionDistribution.labels, datasets: [{ label: "Fiches", data: n.reattributionDistribution.data, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Nb de réattributions par fiche" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("nouveauMembreOriginsChart", {
+        type: "bar",
+        data: { labels: n.origins.labels, datasets: [{ label: "Nouveaux membres", data: n.origins.data, backgroundColor: "#2F7F79", borderRadius: 6 }] },
+        options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Origine par parrain" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
     }
 
     if (charts.centreHealth) {
@@ -469,6 +530,11 @@ if (charts.accueilAnalytics) {
         type: "bar",
         data: { labels: u.quartierLabels, datasets: [{ label: "Comptes", data: u.quartierData, backgroundColor: "#C9A84C", borderRadius: 6 }] },
         options: { indexAxis: "y", responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Répartition par quartier" } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+      makeChart("userLoginHistoryChart", {
+        type: "bar",
+        data: { labels: u.loginLabels, datasets: [{ label: "Dernières connexions", data: u.loginData, backgroundColor: "#2B3A67", borderRadius: 6 }] },
+        options: { responsive: true, plugins: { legend: { display: false }, title: { display: true, text: "Historique des dernières connexions" } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
       });
     }
 

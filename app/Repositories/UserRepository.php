@@ -182,6 +182,49 @@ class UserRepository
         );
     }
 
+    /** Historique des dernières connexions par période (last_login_at). */
+    public function loginHistoryAnalytics(
+        string $from,
+        string $to,
+        string $granularity = 'month',
+        ?string $role = null,
+        ?string $accountStatus = null,
+        ?int $bacentaId = null,
+        ?int $centreId = null
+    ): array {
+        $params = [$from, $to];
+        $where = "u.last_login_at >= ? AND u.last_login_at < DATE_ADD(?, INTERVAL 1 DAY)";
+        if ($role !== null && $role !== '') {
+            $where .= ' AND u.role = ?';
+            $params[] = $role;
+        }
+        if ($accountStatus !== null && $accountStatus !== '') {
+            $where .= ' AND u.account_status = ?';
+            $params[] = $accountStatus;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        if ($centreId !== null && $centreId > 0) {
+            $where .= ' AND u.bacenta_id IN (SELECT id FROM bacentas WHERE centre_id = ?)';
+            $params[] = $centreId;
+        }
+        $bucketSql = match ($granularity) {
+            'day' => "DATE_FORMAT(u.last_login_at, '%Y-%m-%d')",
+            'week' => "DATE_FORMAT(DATE_SUB(u.last_login_at, INTERVAL WEEKDAY(u.last_login_at) DAY), '%Y-%m-%d')",
+            default => "DATE_FORMAT(u.last_login_at, '%Y-%m')",
+        };
+        return Query::all(
+            "SELECT $bucketSql AS bucket, COUNT(*) AS total
+               FROM users u
+              WHERE $where
+              GROUP BY bucket
+              ORDER BY bucket",
+            $params
+        );
+    }
+
     /** Effectifs actuels par Bacenta, Centre et Basonta. */
     public function structureAnalytics(
         ?string $role = null,

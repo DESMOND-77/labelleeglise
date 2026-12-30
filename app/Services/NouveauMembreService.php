@@ -42,6 +42,16 @@ class NouveauMembreService
         return $this->repo->analytics($from, $to, $responsableId, $centreId, $bacentaId);
     }
 
+    public function repoAdvancedAnalytics(
+        string $from,
+        string $to,
+        ?int $responsableId = null,
+        ?int $centreId = null,
+        ?int $bacentaId = null
+    ): array {
+        return $this->repo->advancedAnalytics($from, $to, $responsableId, $centreId, $bacentaId);
+    }
+
     /**
      * Enregistre une nouvelle personne. Aucune adresse email n'est demandée :
      * `users.email`/`password` étant NOT NULL UNIQUE (table de connexion

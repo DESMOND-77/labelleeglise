@@ -53,6 +53,18 @@
   <div class="chart-card"><canvas id="nouveauMembreStatusChart" aria-label="Répartition actuelle par statut"></canvas></div>
 </div>
 <div class="chart-card"><canvas id="nouveauMembreConversionChart" aria-label="Taux de conversion par responsable"></canvas></div>
+<div class="mini-charts-grid">
+  <div class="chart-card"><canvas id="nouveauMembreFirstVisitsChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreIntegrationsChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreFlowChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreDelayChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreWorkloadChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreAssignedChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreIntegratorsChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreAttributionsChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreReattributionChart"></canvas></div>
+  <div class="chart-card"><canvas id="nouveauMembreOriginsChart"></canvas></div>
+</div>
 
 <div class="chart-card">
   <h3>Conversion par responsable</h3>

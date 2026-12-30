@@ -20,6 +20,7 @@
   <label>Rôle<select name="role"><option value="">Tous</option><?php foreach (ROLE_LABELS as $key => $label): ?><option value="<?= h($key) ?>" <?= $role === $key ? 'selected' : '' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
   <label>Statut compte<select name="statut"><option value="">Tous</option><option value="pending" <?= $accountStatus === 'pending' ? 'selected' : '' ?>>En attente</option><option value="active" <?= $accountStatus === 'active' ? 'selected' : '' ?>>Actif</option><option value="disabled" <?= $accountStatus === 'disabled' ? 'selected' : '' ?>>Désactivé</option></select></label>
   <label>Bacenta<select name="bacenta"><option value="">Tous</option><?php foreach ($bacentas as $b): ?><option value="<?= (int) $b['id'] ?>" <?= $bacentaId === (int) $b['id'] ? 'selected' : '' ?>><?= h($b['nom']) ?></option><?php endforeach; ?></select></label>
+  <label>Centre<select name="centre"><option value="">Tous</option><?php foreach ($centres as $c): ?><option value="<?= (int) $c['id'] ?>" <?= $centreId === (int) $c['id'] ? 'selected' : '' ?>><?= h($c['nom']) ?></option><?php endforeach; ?></select></label>
   <div class="filter-actions"><button type="submit" class="btn btn-outline"><i class="fa-solid fa-filter"></i> Appliquer</button></div>
 </form>
 
@@ -37,6 +38,7 @@
   <div class="chart-card"><canvas id="userAgeChart" aria-label="Pyramide des âges"></canvas></div>
 </div>
 <div class="chart-card"><canvas id="userQuartierChart" aria-label="Répartition géographique par quartier"></canvas></div>
+<div class="chart-card"><canvas id="userLoginHistoryChart" aria-label="Historique des dernières connexions"></canvas></div>
 <div class="mini-charts-grid">
   <div class="chart-card"><canvas id="userRoleChart" aria-label="Répartition par rôle"></canvas></div>
   <div class="chart-card"><canvas id="userStatusChart" aria-label="Répartition par statut de compte"></canvas></div>

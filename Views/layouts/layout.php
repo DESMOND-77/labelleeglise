@@ -65,9 +65,9 @@ if ($scope && $scope['kind'] === 'berger') {
     $navItems['bacentas'] = $makeNavItem('bacentas', 'Mon Bacenta', '<i class="fa-solid fa-lock"></i>', $target ?: ['page' => 'bacentas']);
 } elseif ($user && $user['role'] === 'admin') {
     $navItems['accueil'] = $makeNavItem('accueil', SECTION_LABELS['accueil'], SECTION_ICONS['accueil']);
-    foreach ([            'bacentas', 'centres', 'cultes', 'basontas', 'nouveaux_membres', 'nouveau_membre_analytics', 'generale', 'user_analytics', 'user_structure', 'bergers',
-              'agenda', 'assiduite', 'classes', 'rapports', 'rapport_jour_analytics', 'centre_health', 'budgetBus', 'finances',
-              'parametres', 'albums'] as $key) {
+    foreach ([                    'bacentas', 'centres', 'cultes', 'basontas', 'structure_extended_analytics', 'nouveaux_membres', 'nouveau_membre_analytics', 'generale', 'user_analytics', 'user_structure', 'member_extended_analytics', 'bergers',
+              'agenda', 'assiduite', 'presence_extended_analytics', 'pastoral_extended_analytics', 'event_extended_analytics', 'classes', 'formation_extended_analytics', 'spiritual_extended_analytics', 'rapports', 'rapport_jour_analytics', 'rapport_jour_extended_analytics', 'rapport_extended_analytics', 'centre_health', 'cross_extended_analytics', 'budgetBus', 'finances', 'finance_extended_analytics',
+              'parametres', 'albums', 'media_extended_analytics', 'system_extended_analytics'] as $key) {
         $navItems[$key] = $makeNavItem(
             $key,
             SECTION_LABELS[$key],
@@ -244,6 +244,7 @@ foreach (glob(__DIR__ . '/../../assets/css/*.css') ?: [] as $cssFile) {
 $jsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/app.js');
 $attendanceVersion = (int) @filemtime(__DIR__ . '/../../assets/js/attendance.js');
 $paginateVersion = (int) @filemtime(__DIR__ . '/../../assets/js/table-paginate.js');
+$analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-extended.js');
 ?>
 <link rel="stylesheet" href="assets/css/app.css?v=<?= $cssVersion ?>">
 <?php if (($page ?? '') === 'site_public'): ?><link rel="stylesheet" href="assets/css/admin_site.css?v=<?= $cssVersion ?>"><?php endif; ?>
@@ -343,6 +344,7 @@ $paginateVersion = (int) @filemtime(__DIR__ . '/../../assets/js/table-paginate.j
 </script>
 <?php endif; ?>
 <script src="assets/js/app.js?v=<?= $jsVersion ?>"></script>
+<script src="assets/js/analytics-extended.js?v=<?= $analyticsVersion ?>"></script>
 <script src="assets/js/attendance.js?v=<?= $attendanceVersion ?>" defer></script>
 <script src="assets/js/table-paginate.js?v=<?= $paginateVersion ?>" defer></script>
 <?php if (($page ?? '') === 'site_public'): ?><script src="assets/js/admin_site.js" defer></script><?php endif; ?>

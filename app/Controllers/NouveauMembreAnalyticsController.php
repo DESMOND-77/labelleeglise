@@ -48,6 +48,13 @@ class NouveauMembreAnalyticsController extends Controller
         $centreId = (int) (Request::get('centre') ?? 0) ?: null;
         $bacentaId = (int) (Request::get('bacenta') ?? 0) ?: null;
         $data = nouveau_membre_service()->analytics($from, $to, $responsableId, $centreId, $bacentaId);
+        $advanced = nouveau_membre_service()->repoAdvancedAnalytics(
+            $from,
+            $to,
+            $responsableId,
+            $centreId,
+            $bacentaId
+        );
 
         $statusCounts = ['nouveau' => 0, 'en_suivi' => 0, 'pret_integration' => 0, 'integre' => 0];
         foreach ($data['statuses'] as $row) {
@@ -61,6 +68,53 @@ class NouveauMembreAnalyticsController extends Controller
             $conversionLabels[] = (string) $row['responsable_nom'];
             $conversionRates[] = $total > 0 ? round((int) $row['integrated'] / $total * 100, 1) : 0.0;
             $conversionTotals[] = $total;
+        }
+        $firstVisitsLabels = [];
+        $firstVisitsData = [];
+        foreach ($advanced['first_visits'] as $row) {
+            $firstVisitsLabels[] = date('m/Y', strtotime((string) $row['bucket'] . '-01'));
+            $firstVisitsData[] = (int) $row['total'];
+        }
+        $integrationLabels = [];
+        $integrationData = [];
+        foreach ($advanced['integrations'] as $row) {
+            $integrationLabels[] = date('m/Y', strtotime((string) $row['bucket'] . '-01'));
+            $integrationData[] = (int) $row['total'];
+        }
+        $delayBuckets = ['0-7 j' => 0, '8-30 j' => 0, '31-90 j' => 0, '> 90 j' => 0];
+        foreach ($advanced['delays'] as $row) {
+            $days = (int) $row['days'];
+            if ($days <= 7) {
+                $delayBuckets['0-7 j']++;
+            } elseif ($days <= 30) {
+                $delayBuckets['8-30 j']++;
+            } elseif ($days <= 90) {
+                $delayBuckets['31-90 j']++;
+            } else {
+                $delayBuckets['> 90 j']++;
+            }
+        }
+        $workloadLabels = [];
+        $workloadStatuses = ['nouveau' => [], 'en_suivi' => [], 'pret_integration' => [], 'integre' => []];
+        foreach ($advanced['workload'] as $row) {
+            $label = (string) $row['label'];
+            if (!in_array($label, $workloadLabels, true)) {
+                $workloadLabels[] = $label;
+            }
+            $workloadStatuses[(string) $row['statut']][$label] = (int) $row['total'];
+        }
+        foreach ($workloadStatuses as $status => $values) {
+            $workloadStatuses[$status] = array_map(static fn($label) => (int) ($values[$label] ?? 0), $workloadLabels);
+        }
+        $mapRows = static fn(array $rows): array => [
+            'labels' => array_column($rows, 'label'),
+            'data' => array_map(static fn($r) => (int) $r['total'], $rows),
+        ];
+        $attributionLabels = [];
+        $attributionData = [];
+        foreach ($advanced['attributions'] as $row) {
+            $attributionLabels[] = date('m/Y', strtotime((string) $row['bucket'] . '-01'));
+            $attributionData[] = (int) $row['total'];
         }
         $entry = (int) $data['funnel']['nouveau'];
         $funnelPercent = [
@@ -89,6 +143,20 @@ class NouveauMembreAnalyticsController extends Controller
                 'conversionLabels' => $conversionLabels,
                 'conversionRates' => $conversionRates,
                 'conversionTotals' => $conversionTotals,
+                'firstVisitsLabels' => $firstVisitsLabels,
+                'firstVisitsData' => $firstVisitsData,
+                'integrationLabels' => $integrationLabels,
+                'integrationData' => $integrationData,
+                'delayLabels' => array_keys($delayBuckets),
+                'delayData' => array_values($delayBuckets),
+                'workloadLabels' => $workloadLabels,
+                'workload' => $workloadStatuses,
+                'assigned' => $mapRows($advanced['assigned']),
+                'integrators' => $mapRows($advanced['integrators']),
+                'attributionLabels' => $attributionLabels,
+                'attributionData' => $attributionData,
+                'reattributionDistribution' => $mapRows($advanced['reattribution_distribution']),
+                'origins' => $mapRows($advanced['origins']),
             ],
         ];
         $responsables = Query::all(
@@ -107,6 +175,7 @@ class NouveauMembreAnalyticsController extends Controller
             'funnel' => $data['funnel'],
             'statusCounts' => $statusCounts,
             'conversion' => $data['conversion'],
+            'advanced' => $advanced,
         ]);
         render_page(SECTION_LABELS['nouveau_membre_analytics'], $content, $charts);
     }

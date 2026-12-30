@@ -57,6 +57,7 @@ class UserAnalyticsController extends Controller
             $accountStatus = '';
         }
         $bacentaId = (int) (Request::get('bacenta') ?? 0) ?: null;
+        $centreId = (int) (Request::get('centre') ?? 0) ?: null;
         $data = (new \App\Repositories\UserRepository())->analytics(
             $from,
             $to,
@@ -71,6 +72,15 @@ class UserAnalyticsController extends Controller
             $role ?: null,
             $accountStatus ?: null,
             $bacentaId
+        );
+        $loginHistory = (new \App\Repositories\UserRepository())->loginHistoryAnalytics(
+            $from,
+            $to,
+            $granularity,
+            $role ?: null,
+            $accountStatus ?: null,
+            $bacentaId,
+            $centreId
         );
         $labels = [];
         $seriesData = [];
@@ -162,6 +172,19 @@ class UserAnalyticsController extends Controller
             $quartierLabels[] = (string) $row['quartier'];
             $quartierData[] = (int) $row['total'];
         }
+        $loginLabels = [];
+        $loginData = [];
+        foreach ($loginHistory as $row) {
+            $bucket = (string) $row['bucket'];
+            if ($granularity === 'week') {
+                $loginLabels[] = 'S' . date('W', strtotime($bucket));
+            } elseif ($granularity === 'month') {
+                $loginLabels[] = date('m/Y', strtotime($bucket . '-01'));
+            } else {
+                $loginLabels[] = date('d/m', strtotime($bucket));
+            }
+            $loginData[] = (int) $row['total'];
+        }
         $charts = [
             'userAnalytics' => [
                 'labels' => $labels,
@@ -180,6 +203,8 @@ class UserAnalyticsController extends Controller
                 'ageData' => array_values($ageBuckets),
                 'quartierLabels' => $quartierLabels,
                 'quartierData' => $quartierData,
+                'loginLabels' => $loginLabels,
+                'loginData' => $loginData,
             ],
         ];
         $content = view('pages/user_analytics', [
@@ -190,7 +215,9 @@ class UserAnalyticsController extends Controller
             'role' => $role,
             'accountStatus' => $accountStatus,
             'bacentaId' => $bacentaId,
+            'centreId' => $centreId,
             'bacentas' => get_bacentas(),
+            'centres' => get_centres(),
         ]);
         render_page(SECTION_LABELS['user_analytics'], $content, $charts);
     }

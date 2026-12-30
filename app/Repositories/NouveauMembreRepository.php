@@ -81,6 +81,124 @@ class NouveauMembreRepository
         ];
     }
 
+    /** Analytique avancée NM-03 à NM-13. */
+    public function advancedAnalytics(
+        string $from,
+        string $to,
+        ?int $responsableId = null,
+        ?int $centreId = null,
+        ?int $bacentaId = null
+    ): array {
+        $params = [$from, $to];
+        $where = "nm.date_premiere_visite BETWEEN ? AND ?";
+        if ($responsableId !== null && $responsableId > 0) {
+            $where .= ' AND nm.responsable_id = ?';
+            $params[] = $responsableId;
+        }
+        if ($centreId !== null && $centreId > 0) {
+            $where .= ' AND u.bacenta_id IN (SELECT id FROM bacentas WHERE centre_id = ?)';
+            $params[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $where .= ' AND u.bacenta_id = ?';
+            $params[] = $bacentaId;
+        }
+        $firstVisits = Query::all(
+            "SELECT DATE_FORMAT(nm.date_premiere_visite,'%Y-%m') AS bucket, COUNT(*) AS total
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+              WHERE $where GROUP BY bucket ORDER BY bucket",
+            $params
+        );
+        $integrationParams = [$from, $to];
+        $integrationWhere = "nm.date_integration >= ? AND nm.date_integration < DATE_ADD(?, INTERVAL 1 DAY)";
+        if ($responsableId !== null && $responsableId > 0) {
+            $integrationWhere .= ' AND nm.responsable_id = ?';
+            $integrationParams[] = $responsableId;
+        }
+        if ($centreId !== null && $centreId > 0) {
+            $integrationWhere .= ' AND u.bacenta_id IN (SELECT id FROM bacentas WHERE centre_id = ?)';
+            $integrationParams[] = $centreId;
+        }
+        if ($bacentaId !== null && $bacentaId > 0) {
+            $integrationWhere .= ' AND u.bacenta_id = ?';
+            $integrationParams[] = $bacentaId;
+        }
+        $integrations = Query::all(
+            "SELECT DATE_FORMAT(nm.date_integration,'%Y-%m') AS bucket, COUNT(*) AS total
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+              WHERE $integrationWhere GROUP BY bucket ORDER BY bucket",
+            $integrationParams
+        );
+        $delays = Query::all(
+            "SELECT DATEDIFF(nm.date_integration,nm.date_premiere_visite) AS days
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+              WHERE $integrationWhere AND nm.date_premiere_visite IS NOT NULL",
+            $integrationParams
+        );
+        $workload = Query::all(
+            "SELECT COALESCE(CONCAT(r.prenom,' ',r.nom),'Non attribué') AS label,
+                    nm.statut, COUNT(*) AS total
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+               LEFT JOIN users r ON r.id = nm.responsable_id
+              WHERE $where
+              GROUP BY label, nm.statut ORDER BY label, nm.statut",
+            $params
+        );
+        $assigned = Query::all(
+            "SELECT CASE WHEN nm.responsable_id IS NULL THEN 'Non attribué' ELSE 'Attribué' END AS label,
+                    COUNT(*) AS total
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+              WHERE $where GROUP BY label",
+            $params
+        );
+        $integrators = Query::all(
+            "SELECT CONCAT(i.prenom,' ',i.nom) AS label, COUNT(*) AS total
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+               JOIN users i ON i.id = nm.integre_par
+              WHERE $integrationWhere
+              GROUP BY i.id, label ORDER BY total DESC, label LIMIT 15",
+            $integrationParams
+        );
+        $attributions = Query::all(
+            "SELECT DATE_FORMAT(nma.created_at,'%Y-%m') AS bucket, COUNT(*) AS total
+               FROM nouveaux_membres_attributions nma
+               JOIN nouveaux_membres nm ON nm.id = nma.nouveau_membre_id
+               JOIN users u ON u.id = nm.user_id
+              WHERE nma.created_at >= ? AND nma.created_at < DATE_ADD(?, INTERVAL 1 DAY)
+              GROUP BY bucket ORDER BY bucket",
+            [$from, $to]
+        );
+        $reattributionDistribution = Query::all(
+            "SELECT CASE WHEN cnt = 0 THEN '0' WHEN cnt = 1 THEN '1' WHEN cnt = 2 THEN '2' ELSE '3+' END AS label,
+                    COUNT(*) AS total
+               FROM (
+                 SELECT nm.id, COUNT(nma.id) AS cnt
+                 FROM nouveaux_membres nm LEFT JOIN nouveaux_membres_attributions nma ON nma.nouveau_membre_id = nm.id
+                 GROUP BY nm.id
+               ) d GROUP BY label",
+            []
+        );
+        $origins = Query::all(
+            "SELECT CONCAT(inv.prenom,' ',inv.nom) AS label, COUNT(*) AS total
+               FROM nouveaux_membres nm JOIN users u ON u.id = nm.user_id
+               JOIN users inv ON inv.id = u.invite_par
+              WHERE $where
+              GROUP BY inv.id, label ORDER BY total DESC, label LIMIT 15",
+            $params
+        );
+        return [
+            'first_visits' => $firstVisits,
+            'integrations' => $integrations,
+            'delays' => $delays,
+            'workload' => $workload,
+            'assigned' => $assigned,
+            'integrators' => $integrators,
+            'attributions' => $attributions,
+            'reattribution_distribution' => $reattributionDistribution,
+            'origins' => $origins,
+        ];
+    }
+
     public function create(int $userId, array $data): int
     {
         return Query::run(
