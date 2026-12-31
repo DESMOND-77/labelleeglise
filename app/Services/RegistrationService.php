@@ -46,8 +46,6 @@ class RegistrationService
      */
     public function validate(array $input): array
     {
-        $errors = [];
-
         $nom = trim((string) ($input['nom'] ?? ''));
         $prenom = trim((string) ($input['prenom'] ?? ''));
         $email = trim((string) ($input['email'] ?? ''));
@@ -55,44 +53,39 @@ class RegistrationService
         $password = (string) ($input['password'] ?? '');
         $passwordConfirm = (string) ($input['password_confirm'] ?? '');
 
-        if ($nom === '') {
-            $errors['nom'] = 'Le nom est obligatoire.';
-        } elseif (mb_strlen($nom) > 50) {
-            $errors['nom'] = 'Le nom est trop long (50 caractères maximum).';
+        // Validation des règles pures (format) via le Validator centralisé.
+        // La vérification « email déjà utilisé » dépend de la base et reste
+        // dans ce service (elle n'est pas une règle de format universelle).
+        $validator = new \App\Core\Validator();
+        $validator->validate(
+            [
+                'nom'              => $nom,
+                'prenom'           => $prenom,
+                'email'            => $email,
+                'telephone'        => $telephone,
+                'password'         => $password,
+                'password_confirm' => $passwordConfirm,
+            ],
+            [
+                'nom'              => ['required', 'max:50'],
+                'prenom'           => ['required', 'max:50'],
+                'email'            => ['required', 'email', 'max:100'],
+                'telephone'        => ['required', 'regex:/^[0-9+][0-9+\s().-]{5,19}$/'],
+                'password'         => ['required', 'min:8', 'max:200'],
+                'password_confirm' => ['required', 'confirmed:password'],
+            ]
+        );
+
+        $errors = [];
+        // Le Validator renvoie un tableau de messages par champ ; la vue
+        // attend une chaîne par champ - on prend le premier message.
+        foreach ($validator->errors() as $field => $messages) {
+            $errors[$field] = is_array($messages) ? (string) reset($messages) : (string) $messages;
         }
 
-        if ($prenom === '') {
-            $errors['prenom'] = 'Le prénom est obligatoire.';
-        } elseif (mb_strlen($prenom) > 50) {
-            $errors['prenom'] = 'Le prénom est trop long (50 caractères maximum).';
-        }
-
-        if ($email === '') {
-            $errors['email'] = "L'adresse email est obligatoire.";
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 100) {
-            $errors['email'] = 'Adresse email invalide.';
-        } elseif ($this->users->emailTaken($email)) {
+        // Vérification BD : email déjà utilisé (ne fait pas partie du Validator).
+        if ($email !== '' && !isset($errors['email']) && $this->users->emailTaken($email)) {
             $errors['email'] = 'Cette adresse email est déjà utilisée.';
-        }
-
-        if ($telephone === '') {
-            $errors['telephone'] = 'Le numéro de téléphone est obligatoire.';
-        } elseif (!preg_match('/^[0-9+][0-9+\s().-]{5,19}$/', $telephone)) {
-            $errors['telephone'] = 'Numéro de téléphone invalide.';
-        }
-
-        if ($password === '') {
-            $errors['password'] = 'Le mot de passe est obligatoire.';
-        } elseif (mb_strlen($password) < 8) {
-            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
-        } elseif (mb_strlen($password) > 200) {
-            $errors['password'] = 'Le mot de passe est trop long.';
-        }
-
-        if ($passwordConfirm === '') {
-            $errors['password_confirm'] = 'La confirmation du mot de passe est obligatoire.';
-        } elseif ($password !== '' && $password !== $passwordConfirm) {
-            $errors['password_confirm'] = 'La confirmation ne correspond pas au mot de passe.';
         }
 
         return $errors;

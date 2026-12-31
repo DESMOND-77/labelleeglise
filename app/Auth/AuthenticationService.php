@@ -2,6 +2,7 @@
 
 namespace App\Auth;
 
+use App\Core\LoginThrottle;
 use App\Core\Session;
 use App\Repositories\UserRepository;
 
@@ -65,10 +66,22 @@ class AuthenticationService
             return ['ok' => false, 'reason' => 'invalid', 'account' => null];
         }
 
+        // Limite de tentatives (anti-bruteforce) : verrouillage temporaire
+        // après plusieurs échecs pour ce compte + cette IP.
+        $ip = LoginThrottle::clientIp();
+        $throttle = LoginThrottle::status($email, $ip);
+        if ($throttle['locked']) {
+            return ['ok' => false, 'reason' => 'locked', 'account' => null];
+        }
+
         $u = $this->users->findByEmail($email);
         if (!$u || !\password_verify($password, $u['password'])) {
+            LoginThrottle::recordFailure($email, $ip);
             return ['ok' => false, 'reason' => 'invalid', 'account' => null];
         }
+
+        // Succès : on efface l'historique de tentatives échouées.
+        LoginThrottle::reset($email, $ip);
 
         // Compatibilité ascendante : les comptes créés avant l'introduction
         // du workflow d'inscription publique n'ont pas de valeur explicite

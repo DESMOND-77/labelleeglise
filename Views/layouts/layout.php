@@ -150,7 +150,7 @@ foreach ($recentNotifs as $n) {
     $isUnread = !(int) $n['is_read'];
     $icon = NOTIFICATION_TYPE_ICONS[$n['type']] ?? '<i class="fa-solid fa-bell"></i>';
     $when = !empty($n['created_at']) ? date('d/m/Y H:i', strtotime($n['created_at'])) : '';
-    $notifItemsHtml .= '<a class="notif-item' . ($isUnread ? ' unread' : '') . '" href="' . h(url('index.php', ['action' => 'notification_open', 'id' => $n['id']])) . '">'
+    $notifItemsHtml .= '<a class="notif-item' . ($isUnread ? ' unread' : '') . '" href="' . h(action_get_url('notification_open', ['id' => $n['id']])) . '">'
         . '<span class="notif-item-icon">' . $icon . '</span>'
         . '<span class="notif-item-body"><strong>' . h($n['title']) . '</strong><span>' . h($n['message']) . '</span><time>' . h($when) . '</time></span>'
         . '</a>';
@@ -306,7 +306,7 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
             <div class="notif-menu-head">
               <strong>Notifications</strong>
               <?php if ($unreadNotifCount): ?>
-                <a href="<?= h(url('index.php', ['action' => 'notification_mark_all_read'])) ?>">Tout marquer comme lu</a>
+                <a href="<?= h(action_get_url('notification_mark_all_read')) ?>">Tout marquer comme lu</a>
               <?php endif; ?>
             </div>
             <div class="notif-menu-items"><?= $notifItemsHtml ?></div>
@@ -340,7 +340,10 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
 
 <?php if (isset($charts) && is_array($charts)): ?>
 <script>
-  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  // JSON_HEX_* : les libellés de chart proviennent de données utilisateur
+  // (noms de membres, bacentas…) ; on échappe < > & ' " pour qu'une donnée
+  // comme "</script><script>…" ne puisse jamais sortir du bloc <script> (XSS).
+  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
 <script src="assets/js/app.js?v=<?= $jsVersion ?>"></script>

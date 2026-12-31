@@ -479,7 +479,7 @@ function render_basonta_detail(int $basontaId): void
     $rows = '';
     foreach ($members as $m) {
         $rows .= '<tr><td>' . h($m['nom'] ?? '') . '</td><td>' . h($m['prenom'] ?? '') . '</td><td>' . h($m['telephone'] ?? '') . '</td>'
-            . '<td class="row-actions"><a class="icon-btn danger" title="Retirer" data-confirm="Retirer ce membre du basonta ?" href="' . h(url('index.php', ['page' => 'basontas', 'action' => 'basonta_remove_member', 'basonta' => $basontaId, 'membre' => $m['id']])) . '"><i class="fa-solid fa-trash"></i></a></td></tr>';
+            . '<td class="row-actions"><a class="icon-btn danger" title="Retirer" data-confirm="Retirer ce membre du basonta ?" href="' . h(action_get_url('basonta_remove_member', ['page' => 'basontas', 'basonta' => $basontaId, 'membre' => $m['id']])) . '"><i class="fa-solid fa-trash"></i></a></td></tr>';
     }
     $rows = $rows ?: '<tr><td colspan="4">' . empty_state('fa-inbox', 'Aucun membre dans ce basonta.') . '</td></tr>';
 
@@ -600,13 +600,13 @@ function members_table(string $section, ?int $entityId, string $label, int $coun
         if ($entityId) {
             $formParams['id_ent'] = $entityId;
         }
-        $delParams = ['page' => $section, 'action' => 'bacenta_remove_member', 'id' => $m['id']];
+        $delParams = ['page' => $section, 'id' => $m['id']];
         if ($entityId) {
             $delParams['id'] = $m['id'];
             $delParams['id_ent'] = $entityId;
         }
         $edit = '<a class="icon-btn" title="Modifier" href="' . h(url('index.php', $formParams)) . '"><i class="fa-solid fa-pen"></i></a>';
-        $del = '<a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer ce membre ?" href="' . h(url('index.php', $delParams)) . '"><i class="fa-solid fa-trash"></i></a>';
+        $del = '<a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer ce membre ?" href="' . h(action_get_url('bacenta_remove_member', $delParams)) . '"><i class="fa-solid fa-trash"></i></a>';
         $deleteGeneral = '';
         if ($section === 'generale' && $isAdmin) {
             $deleteGeneral = '<form method="post" action="index.php" style="display:inline" onsubmit="return confirm(\'Supprimer définitivement ce membre et son compte utilisateur associé ?\');">'
@@ -749,7 +749,7 @@ function render_bacenta_form(): void
     ]);
     if ($b && current_user()['role'] === 'admin') {
         $content .= danger_zone('Supprimer ce bacenta supprime aussi tous ses membres.',
-            url('index.php', ['page' => 'bacentas', 'action' => 'delete_bacenta', 'id' => $b['id']]),
+            action_get_url('delete_bacenta', ['page' => 'bacentas', 'id' => $b['id']]),
             'Supprimer ce bacenta et tous ses membres ?', 'Supprimer le bacenta');
     }
     render_page($b ? 'Paramètres du bacenta' : 'Ajouter un bacenta', $content);
@@ -769,7 +769,7 @@ function render_centre_form(): void
     if ($c && current_user()['role'] === 'admin') {
         $content .= centre_article_panel($c);
         $content .= danger_zone('Supprimer ce centre supprime aussi toutes ses données.',
-            url('index.php', ['page' => 'centres', 'action' => 'delete_centre', 'id' => $c['id']]),
+            action_get_url('delete_centre', ['page' => 'centres', 'id' => $c['id']]),
             'Supprimer ce centre et toutes ses données ?', 'Supprimer le centre');
     }
     render_page($c ? 'Paramètres du centre' : 'Ajouter un centre', $content);
@@ -786,7 +786,7 @@ function centre_article_panel(array $centre): string
         $intro = (string) ($article['intro'] ?? '');
         $html .= $intro !== '' ? '<p>' . h(mb_strlen($intro) > 160 ? mb_substr($intro, 0, 160) . '…' : $intro) . '</p>' : '';
         $html .= '<div class="modal-actions"><a class="btn btn-outline" data-confirm="Supprimer l\'article de ce centre ?" href="'
-            . h(url('index.php', ['page' => 'centres', 'action' => 'delete_article', 'id' => $article['id'], 'centre' => $centre['id']]))
+            . h(action_get_url('delete_article', ['page' => 'centres', 'id' => $article['id'], 'centre' => $centre['id']]))
             . '"><i class="fa-solid fa-trash"></i> Supprimer l\'article</a>'
             . '<a class="btn btn-primary" href="' . h($editUrl) . '"><i class="fa-solid fa-pen"></i> Modifier l\'article</a></div>';
     } else {
@@ -832,7 +832,7 @@ function render_culte_form(): void
     ]);
     if ($c && current_user()['role'] === 'admin') {
         $content .= danger_zone('La suppression du culte est définitive.',
-            url('index.php', ['page' => 'cultes', 'action' => 'delete_culte', 'id' => $c['id']]),
+            action_get_url('delete_culte', ['page' => 'cultes', 'id' => $c['id']]),
             'Supprimer ce culte ?', 'Supprimer le culte');
     }
     render_page($c ? 'Paramètres du culte' : 'Ajouter un culte', $content);
@@ -849,7 +849,7 @@ function render_basonta_form(): void
     ]);
     if ($b && current_user()['role'] === 'admin') {
         $content .= danger_zone('La suppression du basonta est définitive.',
-            url('index.php', ['page' => 'basontas', 'action' => 'delete_basonta', 'id' => $b['id']]),
+            action_get_url('delete_basonta', ['page' => 'basontas', 'id' => $b['id']]),
             'Supprimer ce basonta ?', 'Supprimer le basonta');
     }
     render_page($b ? 'Paramètres du basonta' : 'Ajouter un basonta', $content);

@@ -59,10 +59,42 @@ class ActionsController extends Controller
         return $days ? implode(',', $days) : null;
     }
 
+    /**
+     * Vérifie qu'une cible de redirection est sécurisée : lien relatif
+     * (`index.php?…`, `/…`) ou URL absolue sur la même origine APP_URL.
+     * Refuse tout lien vers un autre domaine (ouverture de redirection).
+     */
+    private function isSafeRedirectTarget(string $target): bool
+    {
+        $target = trim($target);
+        if ($target === '') {
+            return false;
+        }
+        // Lien relatif : ne commence pas par un scheme.
+        if (!preg_match('#^[a-z][a-z0-9+.-]*://#i', $target)) {
+            return true;
+        }
+        // URL absolue : l'origine doit correspondre à APP_URL.
+        $appOrigin = preg_replace('#/[^/]*$#', '', rtrim(APP_URL, '/'));
+        $targetOrigin = preg_replace('#/[^/]*$#', '', rtrim(preg_replace('#^([a-z][a-z0-9+.-]*://[^/]+).*#i', '$1', $target), '/'));
+        return $targetOrigin === $appOrigin;
+    }
+
     /** Suppressions / déconnexions passées en GET (?action=…). */
     public function getAction(): void
     {
         $action = $_GET['action'] ?? null;
+
+        // CSRF sur les actions GET destructives : ces URLs changent l'état
+        // côté serveur et sont dispatchées avant la vérification de session
+        // (voir index.php) - un lien cross-site pourrait les déclencher sans
+        // consentement. Le jeton est vérifié en temps constant (hash_equals).
+        // `rapport_cron` et `logout` sont exemptés : le premier utilise son
+        // jeton secret, le second est une déconnexion volontaire sans effet
+        // destructif sur les données.
+        if ($action !== null && isset(GET_ACTIONS_REQUIRING_CSRF[$action])) {
+            \App\Core\Csrf::check((string) ($_GET['csrf'] ?? ''));
+        }
 
         switch ($action) {
             case 'logout':
@@ -77,7 +109,19 @@ class ActionsController extends Controller
                 header('Cache-Control: no-store');
                 header('Content-Type: application/json; charset=UTF-8');
                 $expected = rapport_settings_service()->cronToken();
+                // Le jeton peut arriver en query string (compatibilité) ou
+                // dans l'en-tête Authorization / X-Cron-Token (préférable :
+                // il ne figure alors ni dans les journaux d'accès, ni dans
+                // l'historique du navigateur).
                 $given = (string) ($_GET['token'] ?? '');
+                if ($given === '') {
+                    $auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? '');
+                    if (preg_match('/^Bearer\s+(.+)$/i', $auth, $m)) {
+                        $given = trim($m[1]);
+                    } elseif (isset($_SERVER['HTTP_X_CRON_TOKEN'])) {
+                        $given = (string) $_SERVER['HTTP_X_CRON_TOKEN'];
+                    }
+                }
                 if ($expected === null || $given === '' || !hash_equals($expected, $given)) {
                     http_response_code(403);
                     echo json_encode(['ok' => false, 'error' => 'Jeton invalide.']);
@@ -384,6 +428,13 @@ class ActionsController extends Controller
                             $link = $notif['link'];
                         }
                     }
+                }
+                // Ouverture de redirections : seul un lien relatif (ou absolu
+                // sur la même origine APP_URL) est accepté. Un lien externe
+                // stocké en base ne doit jamais devenir une redirection
+                // ouverte.
+                if (!$this->isSafeRedirectTarget($link)) {
+                    $link = 'index.php?page=notifications';
                 }
                 header('Location: ' . $link);
                 exit;

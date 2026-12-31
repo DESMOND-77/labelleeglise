@@ -23,7 +23,7 @@
             <td><span class="badge <?= $v['present'] ? 'present' : 'absent' ?>"><?= $v['present'] ? 'Présent' : 'Absent' ?></span></td>
             <td class="row-actions">
               <a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer cette veillée ?"
-                 href="<?= h(url('index.php', ['page' => 'bergerFiche', 'tab' => 'veillees', 'membre' => $member['id'], 'action' => 'delete_veillee', 'id' => $v['id']])) ?>"><i class="fa-solid fa-trash"></i></a>
+                 href="<?= h(action_get_url('delete_veillee', ['page' => 'bergerFiche', 'tab' => 'veillees', 'membre' => $member['id'], 'id' => $v['id']])) ?>"><i class="fa-solid fa-trash"></i></a>
             </td>
           </tr>
         <?php endforeach; ?>

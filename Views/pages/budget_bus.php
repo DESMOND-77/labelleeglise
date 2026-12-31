@@ -108,7 +108,7 @@ $yearsOpt = range((int) date('Y') + 1, (int) date('Y') - 5);
                 <td><?= h(trim(($r['auteur_prenom'] ?? '') . ' ' . ($r['auteur_nom'] ?? ''))) ?: '-' ?></td>
                 <td class="row-actions">
                   <a class="icon-btn" title="Modifier" href="<?= h(url('index.php', ['page' => 'budgetBus', 'annee' => $year, 'edit' => $r['id']])) ?>"><i class="fa-solid fa-pen"></i></a>
-                  <a class="icon-btn danger" title="Supprimer" href="<?= h(url('index.php', ['action' => 'delete_bus_budget', 'id' => $r['id']])) ?>" onclick="return confirm('Supprimer ce mouvement ?')"><i class="fa-solid fa-trash"></i></a>
+                  <a class="icon-btn danger" title="Supprimer" href="<?= h(action_get_url('delete_bus_budget', ['id' => $r['id']])) ?>" onclick="return confirm('Supprimer ce mouvement ?')"><i class="fa-solid fa-trash"></i></a>
                 </td>
               </tr>
             <?php endforeach; ?>

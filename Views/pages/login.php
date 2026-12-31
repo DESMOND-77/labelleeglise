@@ -1,11 +1,12 @@
 <?php
-/* Écran de connexion (par email). Variable : $error (string|null) - reason ∈ invalid|not_verified|pending|disabled. */
+/* Écran de connexion (par email). Variable : $error (string|null) - reason ∈ invalid|not_verified|pending|disabled|locked. */
 $error = $error ?? null;
 $errorMessages = [
   'invalid'      => 'Email ou mot de passe incorrect.',
   'not_verified' => 'Veuillez vérifier votre adresse email avant de vous connecter. Consultez votre boîte de réception.',
   'pending'      => 'Votre adresse email est vérifiée. Votre compte est actuellement en attente de validation par un administrateur.',
   'disabled'     => 'Votre compte est actuellement désactivé. Contactez l\'administration pour plus d\'informations.',
+  'locked'       => 'Trop de tentatives de connexion. Veuillez réessayer dans quelques minutes.',
 ];
 $errorMessage = $error ? ($errorMessages[$error] ?? $errorMessages['invalid']) : null;
 ?>

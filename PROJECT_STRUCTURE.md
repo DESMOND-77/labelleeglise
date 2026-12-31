@@ -14,7 +14,8 @@ labelleeglise/
 │
 ├── Config/                    # Toute la configuration
 │   ├── app.php                # Nom, URL, fuseau, uploads (max poids)
-│   ├── auth.php               # Rôles + comptes bergers
+│   ├── constants.php          # Rôles + sections + constantes métier
+│   ├── permissions.php        # Matrice de permissions par rôle
 │   ├── constants.php          # Constantes métier (sections, champs, libellés, menus)
 │   ├── database.php           # Identifiants MySQL / MariaDB
 │   └── paths.php              # Chemins absolus (racine, assets, storage, vues…)
@@ -107,7 +108,7 @@ labelleeglise/
 ├── Views/                     # Couche de présentation (HTML)
 │   ├── layouts/
 │   │   └── layout.php         # Coquille applicative (sidebar + topbar + contenu)
-│   ├── components/            # Composants réutilisables
+│   ├── pages/partials/        # Composants réutilisables (partiels)
 │   ├── emails/                # Templates HTML des emails (rendus par MailService)
 │   │   ├── verify-email.php
 │   │   ├── registration-admin.php
@@ -129,7 +130,7 @@ labelleeglise/
 ├── Storage/                   # Données persistantes (écrits)
 │   ├── logs/                  #   Journaux d'application
 │   ├── cache/                 #   Cache fichier
-│   └── sessions/              #   (optionnel) sessions
+│   └── cache/                #   Cache fichier
 │
 ├── assets/                    # Ressources publiques web
 │   ├── css/                   #   CSS modulaire (variables, reset, layout…)

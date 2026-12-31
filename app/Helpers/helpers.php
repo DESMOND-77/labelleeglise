@@ -116,6 +116,55 @@ function check_csrf(): void
     \App\Core\Csrf::check($_POST['csrf'] ?? '');
 }
 
+/**
+ * Actions GET destructives (suppressions, révocations, export de données,
+ * changements d'état) : ces URLs changent l'état côté serveur et sont
+ * dispatchées AVANT la vérification de session (voir index.php). Un lien
+ * « </a><img src=…> » ou une navigation cross-site pourrait les déclencher
+ * sans consentement : on exige donc un jeton CSRF dans l'URL.
+ *
+ * @var array<string,true>
+ */
+const GET_ACTIONS_REQUIRING_CSRF = [
+    'delete_centre'        => true,
+    'delete_bacenta'       => true,
+    'delete_evenement'     => true,
+    'delete_anniversaire'  => true,
+    'delete_classe'        => true,
+    'delete_bus_budget'    => true,
+    'remove_classe_inscrit'=> true,
+    'delete_culte'         => true,
+    'delete_basonta'       => true,
+    'bacenta_remove_member'=> true,
+    'delete_examen'        => true,
+    'delete_veillee'       => true,
+    'delete_user'          => true,
+    'delete_equipe'        => true,
+    'delete_faq'           => true,
+    'delete_article'       => true,
+    'basonta_remove_member'=> true,
+    'revoke_responsability'=> true,
+    'delete_album'         => true,
+    'delete_album_photo'   => true,
+    'notification_mark_read'   => true,
+    'notification_mark_all_read' => true,
+    'notification_open'     => true,
+    'export_attendance'    => true,
+];
+
+/**
+ * Construit une URL GET d'action avec jeton CSRF pour les actions
+ * destructives (voir GET_ACTIONS_REQUIRING_CSRF). Les actions non
+ * destructives (logout, rapport_cron…) passent par url() classique.
+ */
+function action_get_url(string $action, array $params = []): string
+{
+    if (isset(GET_ACTIONS_REQUIRING_CSRF[$action]) && !isset($params['csrf'])) {
+        $params['csrf'] = csrf_token();
+    }
+    return url('index.php', array_merge(['action' => $action], $params));
+}
+
 /* ---------- Petits utilitaires ---------- */
 
 function pad2(int $n): string

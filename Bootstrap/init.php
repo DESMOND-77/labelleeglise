@@ -100,13 +100,48 @@ define('CHART_JS', $appConfig['chart_js'] ?? '');
 // redirect() : `APP_URL . 'index.php' . $query`) : on normalise donc pour
 // tolérer une valeur .env incomplète (ex. `192.168.1.102:3000` sans schéma,
 // ou sans slash final) plutôt que de produire des redirections cassées.
+//
+// SÉCURITÉ - injection d'en-tête Host : en l'absence de APP_URL explicite,
+// l'en-tête HTTP_HOST est ATTACKER-CONTRÔLÉ. Utilisé tel quel, il piloterait
+// l'origine des liens d'email (Config/mail.php → APP_BASE_URL / APP_URL) et
+// la cible des redirections - une injection Host permettrait de rediriger
+// vers un domaine externe ou de spoofer l'origine des emails. On valide donc
+// l'hôte contre une expression régulière stricte (hostname:port) et, si
+// APP_ALLOWED_HOSTS est défini en .env, on exige que l'hôte y figure. En
+// production, définir APP_URL (ou APP_ALLOWED_HOSTS) est fortement recommandé.
 $appUrl = trim((string) ($appConfig['url'] ?? ''));
 if ($appUrl === '' && !empty($_SERVER['HTTP_HOST'])) {
-    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
-        || (($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '') === 'on');
-    $scheme = $isHttps ? 'https' : 'http';
-    $appUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/';
+    $host = (string) $_SERVER['HTTP_HOST'];
+    $allowedHosts = array_filter(array_map('trim', explode(',',
+        (string) env_value('APP_ALLOWED_HOSTS', ''))));
+    $hostAllowed = false;
+    if ($allowedHosts !== []) {
+        // Hôte exact (avec port éventuel) ou hostname sans port.
+        $hostNoPort = preg_replace('/:\d+$/', '', $host);
+        foreach ($allowedHosts as $allowed) {
+            if ($host === $allowed || $hostNoPort === $allowed) {
+                $hostAllowed = true;
+                break;
+            }
+        }
+    } else {
+        // Sans allowlist explicite : validation stricte du pattern
+        // hostname[:port] - refuse les caractères pouvant injecter un
+        // chemin, un port malveillant ou un hôte vide.
+        $hostAllowed = (bool) preg_match('/^[a-z0-9]([a-z0-9\-\.]*[a-z0-9])?(:\d{1,5})?$/i', $host);
+    }
+    if ($hostAllowed) {
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+            || (($_SERVER['HTTP_X_FORWARDED_SSL'] ?? '') === 'on');
+        $scheme = $isHttps ? 'https' : 'http';
+        $appUrl = $scheme . '://' . $host . '/';
+    } else {
+        // Hôte refusé : on ne construit PAS APP_URL (chemin relatif). Les
+        // redirections restent relatives (sans APP_URL), les liens d'email
+        // tombent sur la configuration APP_BASE_URL (si définie).
+        error_log('[labelleeglise] HTTP_HOST refusé pour APP_URL : ' . $host);
+    }
 }
 if ($appUrl !== '') {
     if (!preg_match('#^https?://#i', $appUrl)) {

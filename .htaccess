@@ -69,8 +69,11 @@ ServerSignature Off
 
 # ---- Fraîcheur des pages et assets critiques ----
 # Les pages PHP/HTML ne doivent jamais être conservées par le cache HTTP.
-# Les CSS/JS sont revalidés à chaque chargement. Les URLs versionnées
-# (?v=mtime) changent automatiquement après modification du fichier.
+# Les CSS/JS utilisent `no-cache` (revalidation obligatoire) : combiné aux
+# URLs versionnées ?v=mtime (voir layout.php), le navigateur redemande le
+# fichier après modification et bénéficie du cache entre deux modifications.
+# `no-store` sur les assets rendrait la versionnage inutile (redemande à
+# chaque chargement) - on évite donc de le poser sur les CSS/JS.
 <FilesMatch "\.(php|html)$">
   <IfModule mod_headers.c>
     Header set Cache-Control "no-cache, no-store, must-revalidate"
@@ -80,7 +83,7 @@ ServerSignature Off
 </FilesMatch>
 <FilesMatch "\.(css|js)$">
   <IfModule mod_headers.c>
-    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Cache-Control "no-cache, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires "0"
   </IfModule>

@@ -56,7 +56,7 @@
               <?php endif; ?>
               <td><span class="badge <?= $i['statut'] === 'termine' ? 'present' : '' ?>"><?= $i['statut'] === 'termine' ? 'Terminé' : 'Inscrit' ?></span></td>
               <td class="row-actions">
-                <a class="icon-btn danger" title="Retirer" data-confirm="Retirer cet inscrit ?" href="<?= h(url('index.php', ['action' => 'remove_classe_inscrit', 'id' => $iid])) ?>"><i class="fa-solid fa-trash"></i></a>
+                <a class="icon-btn danger" title="Retirer" data-confirm="Retirer cet inscrit ?" href="<?= h(action_get_url('remove_classe_inscrit', ['id' => $iid])) ?>"><i class="fa-solid fa-trash"></i></a>
               </td>
             </tr>
           <?php endforeach; ?>
