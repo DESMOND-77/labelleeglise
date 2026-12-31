@@ -61,11 +61,31 @@ echo "-- XSS (échappement JSON)\n";
 $layout = $read('Views/layouts/layout.php');
 $ok(str_contains($layout, 'JSON_HEX_TAG'), 'layout : JSON_HEX_TAG sur les charts (anti </script>)');
 $ok(str_contains($layout, 'JSON_HEX_AMP'), 'layout : JSON_HEX_AMP sur les charts');
-$ok(str_contains($layout, 'JSON_HEX_QUOT'), 'layout : JSON_HEX_QUOT sur les charts');
 $ok(str_contains($layout, 'JSON_HEX_APOS'), 'layout : JSON_HEX_APOS sur les charts');
+// JSON_HEX_QUOT casserait la syntaxe JS de l'objet littéral ({"a":1}) :
+// il échappe les guillemets structurels. Il doit être absent du bloc charts.
+$chartsBlockStart = strpos($layout, 'window.__LBEGF_CHARTS__');
+$chartsBlockEnd = strpos($layout, '</script>', $chartsBlockStart);
+$chartsBlock = substr($layout, $chartsBlockStart, $chartsBlockEnd - $chartsBlockStart);
+$ok(!str_contains($chartsBlock, 'JSON_HEX_QUOT'), 'layout : JSON_HEX_QUOT absent du bloc charts (casserait la syntaxe JS)');
 
 $agenda = $read('Views/pages/agenda.php');
 $ok(str_contains($agenda, 'JSON_HEX_TAG'), 'agenda : JSON_HEX_TAG sur agenda-data');
+// JSON_HEX_QUOT casserait JSON.parse() (échappe les guillemets structurels) :
+// il doit être absent du bloc agenda-data, comme du bloc charts.
+$agendaStart = strpos($agenda, 'id="agenda-data"');
+$agendaEnd = strpos($agenda, '</script>', $agendaStart);
+$agendaBlock = substr($agenda, $agendaStart, $agendaEnd - $agendaStart);
+$ok(!str_contains($agendaBlock, 'JSON_HEX_QUOT'), 'agenda : JSON_HEX_QUOT absent du bloc agenda-data (casserait JSON.parse)');
+
+$pwa = $read('app/Helpers/pwa.php');
+// On vérifie l'appel json_encode du boot payload : JSON_HEX_QUOT doit y être
+// absent (il casserait la syntaxe de window.LBEGF_PWA = {...}).
+$pwaBootStart = strpos($pwa, '$boot = json_encode(');
+$pwaBootEnd = strpos($pwa, ');', $pwaBootStart);
+$pwaBootBlock = substr($pwa, $pwaBootStart, $pwaBootEnd - $pwaBootStart);
+$ok(str_contains($pwaBootBlock, 'JSON_HEX_TAG'), 'pwa : JSON_HEX_TAG sur le boot payload');
+$ok(!str_contains($pwaBootBlock, 'JSON_HEX_QUOT'), 'pwa : JSON_HEX_QUOT absent du boot payload (casserait la syntaxe JS)');
 
 /* ---------- 3. Validation de l'en-tête Host (APP_URL) ---------- */
 echo "-- Injection Host (APP_URL)\n";

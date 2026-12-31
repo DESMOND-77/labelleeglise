@@ -340,10 +340,12 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
 
 <?php if (isset($charts) && is_array($charts)): ?>
 <script>
-  // JSON_HEX_* : les libellés de chart proviennent de données utilisateur
-  // (noms de membres, bacentas…) ; on échappe < > & ' " pour qu'une donnée
-  // comme "</script><script>…" ne puisse jamais sortir du bloc <script> (XSS).
-  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+  // JSON_HEX_TAG/AMP/APOS : les libellés de chart proviennent de données
+  // utilisateur (noms de membres, bacentas…) ; on échappe < > & ' pour qu'une
+  // donnée comme "</script><script>…" ne puisse jamais sortir du bloc <script>
+  // (XSS). On ne peut PAS utiliser JSON_HEX_QUOT : il échapperait aussi les
+  // guillemets structurels de l'objet JS ({"a":1}) et casserait la syntaxe.
+  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;
 </script>
 <?php endif; ?>
 <script src="assets/js/app.js?v=<?= $jsVersion ?>"></script>

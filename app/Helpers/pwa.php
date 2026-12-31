@@ -314,9 +314,12 @@ function pwa_head_tags(): string
         return '';
     }
 
+    // JSON_HEX_QUOT exclu : il échappe les guillemets structurels de l'objet
+    // JS (window.LBEGF_PWA = {"a":1}) et casserait la syntaxe. TAG/AMP/APOS
+    // suffisent pour l'XSS (</script>, &, ').
     $boot = json_encode(
         pwa_boot_payload(),
-        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+        JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS
     );
     if ($boot === false) {
         return '';
