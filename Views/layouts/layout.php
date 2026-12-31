@@ -150,7 +150,7 @@ foreach ($recentNotifs as $n) {
     $isUnread = !(int) $n['is_read'];
     $icon = NOTIFICATION_TYPE_ICONS[$n['type']] ?? '<i class="fa-solid fa-bell"></i>';
     $when = !empty($n['created_at']) ? date('d/m/Y H:i', strtotime($n['created_at'])) : '';
-    $notifItemsHtml .= '<a class="notif-item' . ($isUnread ? ' unread' : '') . '" href="' . h(url('index.php', ['action' => 'notification_open', 'id' => $n['id']])) . '">'
+    $notifItemsHtml .= '<a class="notif-item' . ($isUnread ? ' unread' : '') . '" href="' . h(action_get_url('notification_open', ['id' => $n['id']])) . '">'
         . '<span class="notif-item-icon">' . $icon . '</span>'
         . '<span class="notif-item-body"><strong>' . h($n['title']) . '</strong><span>' . h($n['message']) . '</span><time>' . h($when) . '</time></span>'
         . '</a>';
@@ -222,10 +222,7 @@ if (in_array($page, ['bacentas', 'cultes', 'basontas'], true) && nav('id')) {
 <title><?= h($title) ?> - <?= h(APP_NAME) ?></title>
 <!-- Espace de gestion interne (session requise) : jamais indexé. -->
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" type="image/png" sizes="96x96" href="<?= h(asset('assets/images/favicon-96x96.png')) ?>">
-<link rel="icon" href="<?= h(asset('assets/images/favicon.svg')) ?>" type="image/svg+xml" sizes="any">
-<link rel="icon" href="<?= h(asset('assets/images/favicon.ico')) ?>">
-<link rel="apple-touch-icon" href="<?= h(asset('assets/images/apple-touch-icon.png')) ?>">
+<?= favicon_head_tags() ?>
 <?php if (!pwa_enabled()): ?>
 <link rel="manifest" href="<?= h(asset('assets/images/site.webmanifest')) ?>">
 <?php endif; ?>
@@ -259,7 +256,7 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
       <i class="fa-solid fa-chevron-left"></i>
     </button>
     <div class="brand">
-      <div class="brand-logo"><img src="<?= h(asset('assets/images/logo.png')) ?>" alt="La Belle Église Intenationale Franceville"></div>
+      <div class="brand-logo"><img src="<?= h(asset('assets/images/logo.png')) ?>" alt="La Belle Église Internationale Franceville"></div>
       <div class="brand-text">
         <strong><?= h(APP_NAME) ?></strong>
         <span><?= h(APP_LOCATION) ?></span>
@@ -306,7 +303,7 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
             <div class="notif-menu-head">
               <strong>Notifications</strong>
               <?php if ($unreadNotifCount): ?>
-                <a href="<?= h(url('index.php', ['action' => 'notification_mark_all_read'])) ?>">Tout marquer comme lu</a>
+                <a href="<?= h(action_get_url('notification_mark_all_read')) ?>">Tout marquer comme lu</a>
               <?php endif; ?>
             </div>
             <div class="notif-menu-items"><?= $notifItemsHtml ?></div>
@@ -340,7 +337,12 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
 
 <?php if (isset($charts) && is_array($charts)): ?>
 <script>
-  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+  // JSON_HEX_TAG/AMP/APOS : les libellés de chart proviennent de données
+  // utilisateur (noms de membres, bacentas…) ; on échappe < > & ' pour qu'une
+  // donnée comme "&lt;/script&gt;&lt;script&gt;…" ne puisse jamais sortir du
+  // bloc <script> (XSS). JSON_HEX_QUOT échappe les guillemets contenus dans
+  // les chaînes JSON, sans modifier les guillemets structurels de l'objet.
+  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
 <script src="assets/js/app.js?v=<?= $jsVersion ?>"></script>

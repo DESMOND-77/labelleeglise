@@ -47,7 +47,11 @@ $fmt = fn($n) => ($n >= 0 ? '+' : '') . $n;
 <div class="carousel">
   <div class="carousel-track" id="carouselTrack">
     <?php foreach ($slides as $s): ?>
-      <div class="slide" style="background:<?= h($s['gradient']) ?>">
+      <?php if (!empty($s['image'])): ?>
+        <div class="slide" style="background-image:<?= h($s['overlay']) ?>,url('<?= h(asset($s['image'])) ?>');background-size:cover;background-position:center;">
+      <?php else: ?>
+        <div class="slide" style="background:<?= h($s['gradient']) ?>">
+      <?php endif; ?>
         <h2><?= h($s['title']) ?></h2>
         <p><?= h($s['subtitle']) ?></p>
       </div>

@@ -47,7 +47,7 @@ $val = fn($k, $d = '') => h($old[$k] ?? ($e[$k] ?? $d));
     <div class="unit-card" onclick="location.href='<?= h(url('index.php', ['page' => 'classe', 'id' => $c['id']])) ?>'">
       <div class="card-actions">
         <a class="icon-btn" title="Modifier" href="<?= h(url('index.php', ['page' => 'classes', 'edit' => $c['id']])) ?>" onclick="event.stopPropagation()"><i class="fa-solid fa-pen"></i></a>
-        <a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer cette classe et toutes ses inscriptions ?" href="<?= h(url('index.php', ['action' => 'delete_classe', 'id' => $c['id']])) ?>" onclick="event.stopPropagation()"><i class="fa-solid fa-trash"></i></a>
+        <a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer cette classe et toutes ses inscriptions ?" href="<?= h(action_get_url('delete_classe', ['id' => $c['id']])) ?>" onclick="event.stopPropagation()"><i class="fa-solid fa-trash"></i></a>
       </div>
       <div class="icon-wrap"><i class="fa-solid fa-graduation-cap"></i></div>
       <h3><?= h($c['nom']) ?></h3>

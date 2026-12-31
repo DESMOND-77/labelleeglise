@@ -108,6 +108,16 @@ return [
     // que si le serveur répond `X-LBE-Cacheable: 1` (anonyme + allowlistée).
     // Exclues volontairement : `login` (personnalisée/session),
     // `verify_email`/`verify_email_change` (jetons), toute page de gestion.
+    //
+    // Note sur `register` : le formulaire d'inscription est mis en cache
+    // (copie anonyme, hors ligne). Le formulaire ne contient AUCUN secret
+    // (les mots de passe ne sont jamais stockés localement - le SW de
+    // capture les exclut) et un champ piège anti-robot est présent.
+    // Décision documentée : sur un appareil partagé, un formulaire mis en
+    // cache peut être soumis par une autre personne - le risque est limité
+    // (inscription = demande en attente de validation admin, pas une
+    // action immédiate). Si cette utilisation est problématique, retirer
+    // `register` de la liste blanche.
     'public_cacheable_pages' => ['eglise', 'albums', 'album', 'mentions_legales', 'confidentialite', 'register'],
     // Ressources statiques précachées (complétées dynamiquement par
     // l'endpoint `pwa/v1/assets` : CSS/JS/icônes réellement présents).

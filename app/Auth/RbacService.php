@@ -202,6 +202,11 @@ class RbacService
 
     public function grantAccess(string $section, $id = null): void
     {
-        $_SESSION['verified'][] = $this->accessKey($section, $id);
+        $key = $this->accessKey($section, $id);
+        // Dérive de la liste de vérification : évite une croissance
+        // sans limite sur une session longue (cap + dédupe).
+        $verified = $_SESSION['verified'] ?? [];
+        $verified = array_values(array_unique(array_merge($verified, [$key])));
+        $_SESSION['verified'] = array_slice($verified, -50);
     }
 }

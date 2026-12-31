@@ -2,7 +2,7 @@
 /* Email - bilan hebdomadaire/mensuel personnalisé. Variables : $user, $context, $ficheUrl, $appName.
    Strictement personnel : ne JAMAIS inclure les résultats d'autres responsables. */
 $prenom = h($user['prenom'] ?? '');
-$appName = h($appName ?? 'La Belle Église Intenationale Franceville');
+$appName = h($appName ?? 'La Belle Église Internationale Franceville');
 $ficheUrl = h($ficheUrl);
 $periodLabel = h($context['periodLabel'] ?? '');
 $isWeek = ($context['periodType'] ?? '') === 'week';

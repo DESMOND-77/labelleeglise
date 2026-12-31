@@ -1,11 +1,12 @@
 <?php
-/* Écran de connexion (par email). Variable : $error (string|null) - reason ∈ invalid|not_verified|pending|disabled. */
+/* Écran de connexion (par email). Variable : $error (string|null) - reason ∈ invalid|not_verified|pending|disabled|locked. */
 $error = $error ?? null;
 $errorMessages = [
   'invalid'      => 'Email ou mot de passe incorrect.',
   'not_verified' => 'Veuillez vérifier votre adresse email avant de vous connecter. Consultez votre boîte de réception.',
   'pending'      => 'Votre adresse email est vérifiée. Votre compte est actuellement en attente de validation par un administrateur.',
   'disabled'     => 'Votre compte est actuellement désactivé. Contactez l\'administration pour plus d\'informations.',
+  'locked'       => 'Trop de tentatives de connexion. Veuillez réessayer dans quelques minutes.',
 ];
 $errorMessage = $error ? ($errorMessages[$error] ?? $errorMessages['invalid']) : null;
 ?>
@@ -18,10 +19,7 @@ $errorMessage = $error ? ($errorMessages[$error] ?? $errorMessages['invalid']) :
   <title>Connexion - <?= h(APP_NAME) ?></title>
   <!-- Écran de connexion : utilitaire, jamais indexé. -->
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/png" sizes="96x96" href="<?= h(asset('assets/images/favicon-96x96.png')) ?>">
-  <link rel="icon" href="<?= h(asset('assets/images/favicon.svg')) ?>" type="image/svg+xml" sizes="any">
-  <link rel="icon" href="<?= h(asset('assets/images/favicon.ico')) ?>">
-  <link rel="apple-touch-icon" href="<?= h(asset('assets/images/apple-touch-icon.png')) ?>">
+  <?= favicon_head_tags() ?>
   <link rel="manifest" href="<?= h(asset('assets/images/site.webmanifest')) ?>">
   <meta name="theme-color" content="#0B1020" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B1020" media="(prefers-color-scheme: dark)">
@@ -34,7 +32,7 @@ $errorMessage = $error ? ($errorMessages[$error] ?? $errorMessages['invalid']) :
     <form class="login-card" method="post" action="index.php" novalidate>
       <input type="hidden" name="action" value="login">
       <?= csrf_field() ?>
-      <div class="login-logo"><img src="<?= h(asset('assets/images/logo.png')) ?>" alt="La Belle Église Intenationale Franceville Internationale Franceville"></div>
+      <div class="login-logo"><img src="<?= h(asset('assets/images/logo.png')) ?>" alt="La Belle Église Internationale Franceville Internationale Franceville"></div>
       <h1><?= h(APP_NAME) ?></h1>
       <p class="login-sub">Plateforme de gestion des membres, bacentas, centres et finances</p>
 

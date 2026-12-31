@@ -97,7 +97,7 @@ if (($mode ?? 'list') === 'fiche'):
               <td class="row-actions">
                 <?php if (auth_can_edit_evenement($ev)): ?>
                   <a class="icon-btn" title="Modifier" href="<?= h(url('index.php', ['page' => 'calendrier', 'edit' => $ev['id']])) ?>"><i class="fa-solid fa-pen"></i></a>
-                  <a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer cet événement ?" href="<?= h(url('index.php', ['action' => 'delete_evenement', 'id' => $ev['id']])) ?>"><i class="fa-solid fa-trash"></i></a>
+                  <a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer cet événement ?" href="<?= h(action_get_url('delete_evenement', ['id' => $ev['id']])) ?>"><i class="fa-solid fa-trash"></i></a>
                 <?php endif; ?>
               </td>
             <?php endif; ?>

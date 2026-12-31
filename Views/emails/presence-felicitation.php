@@ -6,7 +6,7 @@ $message = h($context['message'] ?? '');
 $present = (int) ($context['present'] ?? 0);
 $date = h($context['date'] ?? '');
 $targetUrl = h($targetUrl);
-$appName = h($appName ?? 'La Belle Église Intenationale Franceville');
+$appName = h($appName ?? 'La Belle Église Internationale Franceville');
 ?>
 <!DOCTYPE html>
 <html lang="fr">

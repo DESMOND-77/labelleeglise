@@ -24,7 +24,7 @@
         <label>Question<input type="text" name="question[<?= (int) $f['id'] ?>]" maxlength="255" value="<?= h($f['question']) ?>"></label>
         <label>Réponse<textarea name="reponse[<?= (int) $f['id'] ?>]" rows="3" maxlength="5000"><?= h($f['reponse']) ?></textarea></label>
         <a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer cette question ?"
-           href="<?= h(url('index.php', ['action' => 'delete_faq', 'id' => (int) $f['id'], 'tab' => 'faq'])) ?>">
+           href="<?= h(action_get_url('delete_faq', ['id' => (int) $f['id'], 'tab' => 'faq'])) ?>">
           <i class="fa-solid fa-trash"></i>
         </a>
       </fieldset>

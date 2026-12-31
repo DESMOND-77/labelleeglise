@@ -51,7 +51,7 @@ Statut : audit réalisé en lecture seule, aucun code modifié. Rubriques A à J
 
 | Donnée | Source existante | Publiable ? | Travail | Priorité |
 | --- | --- | --- | --- | --- |
-| Nom, logo | `Config/app.php`, `logo.png` | Oui | Valider l'orthographe (« Intenationale » semble une faute de frappe) | **Bloquant** |
+| Nom, logo | `Config/app.php`, `logo.png` | Oui | Valider l'orthographe (« Internationale » semble une faute de frappe) | **Bloquant** |
 | Slogan / mission | `presentation.accroche` | Partiel | Validation du texte | **Bloquant** |
 | Histoire | `presentation.histoire` | Oui, après relecture | Aucun | Lancement |
 | Vision / valeurs / croyances | `centres_presentation.vision` (par centre) | Partiel | Texte global à fournir | Optionnel |
@@ -220,7 +220,7 @@ Alourdissent : formulaire de contact avec anti-spam, carte intégrée, module de
 
 | Sujet | Recommandation | À confirmer | Classe |
 | --- | --- | --- | --- |
-| Nom officiel et logo | Corriger « Intenationale » seulement après validation | Orthographe exacte | Bloquant |
+| Nom officiel et logo | Corriger « Internationale » seulement après validation | Orthographe exacte | Bloquant |
 | Slogan / mission | Pas de texte provisoire en production | Texte approuvé | Bloquant |
 | Adresses, horaires, fuseau par centre | Saisie via l'admin | Valeurs vérifiées | Bloquant |
 | Contacts et itinéraire | Un contact général + un par centre | Numéros, e-mail, WhatsApp | Bloquant |

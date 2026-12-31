@@ -16,3 +16,10 @@ tmp/
 .claude/
 uploads/
 catalogue_graphiques_statistiques_la_belle_eglise.md
+
+# Cache fichier applicatif (Storage/cache/) - runtime, jamais versionné
+Storage/cache/*
+!Storage/cache/.gitkeep
+
+# Limite de tentatives de connexion (runtime)
+Storage/cache/login-throttle-*.json

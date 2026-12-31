@@ -1,4 +1,4 @@
-# ARCHITECTURE - La Belle Église Intenationale Franceville
+# ARCHITECTURE - La Belle Église Internationale Franceville
 
 Ce projet adopte une **architecture modulaire** inspirée de Laravel, sans framework.
 Il est structuré selon les principes **Clean Architecture**, **MVC/MVT**, **SOLID**,
@@ -99,7 +99,7 @@ View  (rendu HTML via l'engine)  →  layout  +  pages/…
 - **HTML uniquement** (avec de simples boucles/conditions `<?= ?>`).
 - `layouts/` : coquille (sidebar, topbar).
 - `pages/` : templates de chaque page (+ `forms/`, `partials/`).
-- `components/` : composants réutilisables.
+- `pages/partials/` : composants réutilisables (partiels partagés).
 
 ---
 
@@ -125,7 +125,8 @@ Toute la configuration est **centralisée** dans `Config/` :
 | --- | --- |
 | `Config/database.php` | Identifiants MySQL/MariaDB |
 | `Config/app.php` | Nom de l'app, URL, fuseau, uploads |
-| `Config/auth.php` | Rôles, comptes bergers |
+| `Config/constants.php` | Rôles, sections, constantes métier |
+| `Config/permissions.php` | Matrice de permissions par rôle |
 | `Config/constants.php` | Constantes métier (sections, champs, libellés) |
 | `Config/paths.php` | Chemins absolus |
 
@@ -169,6 +170,6 @@ Aucun identifiant ni chemin n'est **hardcodé** ailleurs.
 - **Aucun CLI** : rien à lancer après copie.
 - **Aucune installation** : `index.php` est le point d'entrée.
 - **`assets/` et `uploads/`** restent à la racine pour préserver les URL/images.
-- **Écritures** : `Storage/logs/`, `Storage/cache/`, `Storage/sessions/`
+- **Écritures** : `Storage/logs/` (créé au runtime), `Storage/cache/` (cache fichier)
   (créés dynamiquement si nécessaire).
 </content>

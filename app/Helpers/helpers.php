@@ -39,6 +39,28 @@ function asset(string $path): string
     return APP_URL . ltrim($path, '/');
 }
 
+/** Favicons / Apple touch icons complets, centralisés pour toutes les pages. */
+function favicon_head_tags(): string
+{
+    $items = [
+        ['assets/images/favicon-16x16.png', '16x16', 'image/png'],
+        ['assets/images/favicon-32x32.png', '32x32', 'image/png'],
+        ['assets/images/favicon-48x48.png', '48x48', 'image/png'],
+        ['assets/images/favicon-96x96.png', '96x96', 'image/png'],
+    ];
+    $html = '';
+    foreach ($items as [$path, $sizes, $type]) {
+        $html .= '<link rel="icon" type="' . $type . '" sizes="' . $sizes . '" href="' . h(asset($path)) . '">';
+    }
+    $html .= '<link rel="icon" href="' . h(asset('assets/images/favicon.svg')) . '" type="image/svg+xml" sizes="any">';
+    $html .= '<link rel="icon" href="' . h(asset('assets/images/favicon.ico')) . '">';
+    foreach ([57, 60, 72, 76, 114, 120, 144, 152, 180] as $size) {
+        $html .= '<link rel="apple-touch-icon" sizes="' . $size . 'x' . $size . '" href="' . h(asset('assets/images/apple-touch-' . $size . 'x' . $size . '.png')) . '">';
+    }
+    $html .= '<link rel="apple-touch-icon" href="' . h(asset('assets/images/apple-touch-icon.png')) . '">';
+    return $html;
+}
+
 function redirect(string $path = '', array $params = []): never
 {
     header('Location: ' . url($path, $params));
@@ -114,6 +136,55 @@ function csrf_field(): string
 function check_csrf(): void
 {
     \App\Core\Csrf::check($_POST['csrf'] ?? '');
+}
+
+/**
+ * Actions GET destructives (suppressions, révocations, export de données,
+ * changements d'état) : ces URLs changent l'état côté serveur et sont
+ * dispatchées AVANT la vérification de session (voir index.php). Un lien
+ * « </a><img src=…> » ou une navigation cross-site pourrait les déclencher
+ * sans consentement : on exige donc un jeton CSRF dans l'URL.
+ *
+ * @var array<string,true>
+ */
+const GET_ACTIONS_REQUIRING_CSRF = [
+    'delete_centre'        => true,
+    'delete_bacenta'       => true,
+    'delete_evenement'     => true,
+    'delete_anniversaire'  => true,
+    'delete_classe'        => true,
+    'delete_bus_budget'    => true,
+    'remove_classe_inscrit'=> true,
+    'delete_culte'         => true,
+    'delete_basonta'       => true,
+    'bacenta_remove_member'=> true,
+    'delete_examen'        => true,
+    'delete_veillee'       => true,
+    'delete_user'          => true,
+    'delete_equipe'        => true,
+    'delete_faq'           => true,
+    'delete_article'       => true,
+    'basonta_remove_member'=> true,
+    'revoke_responsibility'=> true,
+    'delete_album'         => true,
+    'delete_album_photo'   => true,
+    'notification_mark_read'   => true,
+    'notification_mark_all_read' => true,
+    'notification_open'     => true,
+    'export_attendance'    => true,
+];
+
+/**
+ * Construit une URL GET d'action avec jeton CSRF pour les actions
+ * destructives (voir GET_ACTIONS_REQUIRING_CSRF). Les actions non
+ * destructives (logout, rapport_cron…) passent par url() classique.
+ */
+function action_get_url(string $action, array $params = []): string
+{
+    if (isset(GET_ACTIONS_REQUIRING_CSRF[$action]) && !isset($params['csrf'])) {
+        $params['csrf'] = csrf_token();
+    }
+    return url('index.php', array_merge(['action' => $action], $params));
 }
 
 /* ---------- Petits utilitaires ---------- */

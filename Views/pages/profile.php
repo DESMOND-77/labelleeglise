@@ -73,7 +73,7 @@ $rows = [
   </div>
   <div class="toolbar-actions">
     <a class="btn btn-outline btn-sm" target="_blank" href="<?= h(url('index.php', ['page' => 'attendancePrint', 'membre' => $member['id'], 'semaine' => $weekKey])) ?>"><i class="fa-solid fa-print"></i> Imprimer</a>
-    <a class="btn btn-outline btn-sm" href="<?= h(url('index.php', ['action' => 'export_attendance', 'membre' => $member['id']])) ?>"><i class="fa-solid fa-file-csv"></i> Exporter CSV</a>
+    <a class="btn btn-outline btn-sm" href="<?= h(action_get_url('export_attendance', ['membre' => $member['id']])) ?>"><i class="fa-solid fa-file-csv"></i> Exporter CSV</a>
   </div>
 </div>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Culte</th><th>Centre</th><th>Bacenta</th></tr></thead><tbody>

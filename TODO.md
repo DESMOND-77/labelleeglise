@@ -1,4 +1,4 @@
-# Refonte Architecturale - La Belle Église Intenationale Franceville
+# Refonte Architecturale - La Belle Église Internationale Franceville
 
 Objectif : transformer le projet en architecture modulaire (Laravel-inspired)
 100% compatible hébergement mutualisé (sans Composer, sans CLI, sans installation).
@@ -8,8 +8,8 @@ Objectif : transformer le projet en architecture modulaire (Laravel-inspired)
 ### ✅ Milestone 1 - Fondations (Bootstrap + Config)
 - [x] Créer `Bootstrap/autoload.php` (autoloader PSR-4 léger, sans Composer)
 - [x] Créer `Bootstrap/init.php` (session, config, erreurs, logging)
-- [x] Créer `Bootstrap/constants.php`
-- [x] Scinder `config.php` → `Config/app.php`, `Config/database.php`, `Config/auth.php`, `Config/constants.php`
+- [x] Utiliser `Config/constants.php`
+- [x] Scinder `config.php` → `Config/app.php`, `Config/database.php`, `Config/constants.php`, `Config/permissions.php`
 
 ### ✅ Milestone 2 - Core (app/Core)
 - [x] `Database.php` (PDO singleton - issu de db.php)
@@ -39,7 +39,7 @@ Objectif : transformer le projet en architecture modulaire (Laravel-inspired)
 - [x] Réécrire `index.php` (bootstrap + dispatch)
 
 ### ✅ Milestone 8 - Views
-- [x] Déplacer templates → `Views/pages/`, `Views/layouts/`, `Views/components/`
+- [x] Déplacer templates → `Views/pages/`, `Views/layouts/`, `Views/pages/partials/`
 
 ### ✅ Milestone 9 - Database
 - [x] `Database/Migrations/` (schéma d'install.php)

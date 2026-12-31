@@ -71,7 +71,7 @@ function team_card_html(array $m, bool $isAdmin): string
     if ($isAdmin) {
         $actions = '<div class="card-actions">'
             . '<a class="icon-btn" title="Modifier" href="' . h(url('index.php', ['page' => 'apropos', 'form' => 'equipe', 'id' => $m['id']])) . '"><i class="fa-solid fa-pen"></i></a>'
-            . '<a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer ce membre de l\'équipe ?" href="' . h(url('index.php', ['page' => 'apropos', 'action' => 'delete_equipe', 'id' => $m['id']])) . '"><i class="fa-solid fa-trash"></i></a>'
+            . '<a class="icon-btn danger" title="Supprimer" data-confirm="Supprimer ce membre de l\'équipe ?" href="' . h(action_get_url('delete_equipe', ['page' => 'apropos', 'id' => $m['id']])) . '"><i class="fa-solid fa-trash"></i></a>'
             . '</div>';
     }
     $avatar = !empty($m['photo'])

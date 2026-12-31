@@ -50,9 +50,9 @@ Statut : **audit réalisé en lecture seule ; aucun fichier, route, table ou mig
 6. **Pied de page trop maigre** (4.13, socle) : pas de logo/identité, pas de coordonnées, pas de liens de sections/centres, pas de réseaux sociaux, pas de mentions légales ; contient « Créer un compte » (hors périmètre spec).
 7. **JSON-LD** (8.4) : nœuds `Church` par centre et `Event` OK, mais **aucun nœud pour l'église elle-même** (organisation) ; pas d'`og:image`.
 8. **Sections conditionnelles absentes** (normales sans données, mais sans chemin d'alimentation) : 4.6 ministères/bacentas/basontas (aucun champ public sur ces tables), 4.10 FAQ/visite, 4.9 témoignages, 4.12 dons.
-9. **Bug alt texte** (privé, mineur) : `layout.php` sidebar logo alt = « La Belle Église Intenationale Franceville Internationale Franceville » (chaîne dupliquée).
+9. **Bug alt texte** (privé, mineur) : `layout.php` sidebar logo alt = « La Belle Église Internationale Franceville Internationale Franceville » (chaîne dupliquée).
 10. **Risque contenu de démonstration** : `Database/Seeders/DatabaseSeeder.php` seme `presentation.accroche/histoire` et 3 membres d'équipe (demo). L'accroche/l'histoire **n'ont pas de drapeau de publication** : toute base installée via `install.php` affiche ces textes démo publiquement. Or la spec 7.3 interdit tout contenu provisoire en production → **relecture/remplacement bloquante avant mise en prod**.
-11. **Orthographe du nom** : « Intenationale » (sans « r ») est utilisé partout (`Config/app.php`, seeder, layout, sitemap). Faute possible ou marque délibérée - **à confirmer par le responsable, jamais corrigé silencieusement** (spec 5).
+11. **Orthographe du nom** : « Internationale » (sans « r ») est utilisé partout (`Config/app.php`, seeder, layout, sitemap). Faute possible ou marque délibérée - **à confirmer par le responsable, jamais corrigé silencieusement** (spec 5).
 12. **Domaine** : `sitemap.xml`/`robots.txt` pointent sur `https://labelleeglise.com/` ; la spec mentionne `lbegf`. Domaine de production à confirmer.
 
 ### A.5 À préserver absolument
@@ -71,7 +71,7 @@ Table de la spec §3.3 complétée. **Aucune valeur inconnue n'est remplacée pa
 
 | Donnée | Champs attendus | Source existante | Réutilisable et publiable ? | Travail nécessaire | Priorité |
 | --- | --- | --- | --- | --- | --- |
-| Identité | nom d'affichage, logo, couleurs | `site_settings.nom_affichage` (repli `APP_NAME`), `assets/images/logo.png`, palette `variables.css` | Oui | **Valider l'orthographe exacte du nom** (« Intenationale ») et le logo officiel | **Bloquant** |
+| Identité | nom d'affichage, logo, couleurs | `site_settings.nom_affichage` (repli `APP_NAME`), `assets/images/logo.png`, palette `variables.css` | Oui | **Valider l'orthographe exacte du nom** (« Internationale ») et le logo officiel | **Bloquant** |
 | Message | slogan, vision, mission, valeurs, croyances, histoire | `presentation.accroche` (sert d'accroche hero), `presentation.histoire` | Partiel (textes démo en base possible) | Champ `slogan` + `accueil_texte` (clé/valeur `site_settings`, sans migration) ; **relecture/remplacement des textes démo** | **Bloquant** (slogan) / Lancement (histoire) |
 | Centres | nom, adresse, quartier, ville, GPS, photo, statut | `centres` (+colonnes publiques bloc 15), `centres_presentation.intro/photo` | Oui | Saisie admin (`?page=site_public`) ; **coordonnées GPS absentes** (non utilisées sans carte intégrée) | **Bloquant** (adresse) |
 | Horaires des cultes | jours/heures par centre, fuseau | `centre_horaires` (par centre), `Config/app.php` timezone | Oui | Saisie admin ; mention du fuseau à l'affichage (décision) | **Bloquant** |
@@ -278,7 +278,7 @@ Alourdissent : formulaire de contact avec anti-spam + confidentialité (1-2 j. +
 
 | # | Sujet | Recommandation | Doit confirmer le responsable | Classe |
 | --- | --- | --- | --- | --- |
-| - | Nom officiel, logo | Ne rien corriger (même « Intenationale ») sans validation | Orthographe exacte, logo officiel, droits | **Bloquant** |
+| - | Nom officiel, logo | Ne rien corriger (même « Internationale ») sans validation | Orthographe exacte, logo officiel, droits | **Bloquant** |
 | - | Slogan / mission | Aucun texte provisoire en production (7.3) | Slogan approuvé, phrase d'accueil | **Bloquant** |
 | - | Adresses, horaires, fuseau, durée | Saisie via `?page=site_public` | Valeurs vérifiées par centre | **Bloquant** |
 | - | Contacts (tél., e-mail, WhatsApp, itinéraire) | Un global + optionnels par centre | Numéros exacts avec indicatif (+241 ?) | **Bloquant** |
@@ -328,7 +328,7 @@ Conformité 10.2 : le plan repose sur les fichiers réels (chemins vérifiés), 
 ## Décisions à valider par un humain avant le développement
 
 **Bloquantes (§11 spec) :**
-1. Nom officiel d'affichage exact (confirmer « Intenationale » ou « Internationale ») et logo officiel.
+1. Nom officiel d'affichage exact (confirmer « Internationale » ou « Internationale ») et logo officiel.
 2. Slogan / mission approuvé (aucun texte provisoire en production).
 3. Adresses et horaires vérifiés de chaque centre + fuseau horaire (+ durée si annoncée).
 4. Moyens de contact officiels et liens d'itinéraire (téléphone, e-mail, WhatsApp avec indicatif international).

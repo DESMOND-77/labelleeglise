@@ -1,4 +1,4 @@
-# ⛪ La Belle Église Intenationale Franceville - Application PHP modulaire
+# ⛪ La Belle Église Internationale Franceville - Application PHP modulaire
 
 Application **PHP** (server-side rendering) de gestion d'église, construite sur un
 **modèle de données MySQL/MariaDB**. Ce projet a été réorganisé selon une
@@ -36,13 +36,15 @@ aucun CLI, aucune installation. Il suffit de copier les fichiers dans la racine 
    `Config/mail.php` lisent leurs valeurs depuis ces variables d'environnement
    (via `Bootstrap/env.php`), avec des valeurs par défaut neutres si `.env`
    est absent.
-4. **Installer le schéma + les données de démonstration** :
+4. **Installer le schéma + les données de démonstration** (par CLI uniquement) :
 
    ```bash
    php install.php
    ```
 
-   (ou ouvrir `install.php` dans le navigateur).
+   `install.php` est **bloqué par `.htaccess`** (règle `<Files "install.php">`),
+   donc il ne peut **pas** être ouvert dans le navigateur. Utilisez toujours
+   la ligne de commande `php install.php`.
 
 5. Ouvrir `index.php` et se connecter.
 
@@ -91,7 +93,7 @@ labelleeglise/
 ├── Views/
 │   ├── layouts/           # Coquille applicative
 │   ├── pages/             # Templates de pages (+ forms/, partials/)
-│   ├── components/        # Composants réutilisables
+│   ├── pages/partials/    # Composants réutilisables (partiels partagés)
 │   └── emails/            # Templates HTML des emails (PHPMailer)
 ├── Database/
 │   ├── Migrations/        # Schéma SQL
@@ -99,7 +101,7 @@ labelleeglise/
 ├── Storage/
 │   ├── logs/              # Journaux
 │   ├── cache/             # Cache
-│   └── sessions/          # (optionnel) sessions
+│   └── cache/             # Cache fichier (Storage/cache/)
 ├── assets/                # CSS modulaire + JS + images (public)
 ├── uploads/               # Photos téléversées (public)
 └── docs (README, ARCHITECTURE, CONTRIBUTING, PROJECT_STRUCTURE)

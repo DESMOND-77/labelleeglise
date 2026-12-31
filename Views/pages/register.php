@@ -15,10 +15,7 @@ $v = static fn(string $k) => h($old[$k] ?? '');
   <meta name="description" content="Créez votre compte sur la plateforme de gestion de <?= h(APP_NAME) ?>. Votre inscription sera vérifiée par email puis validée par un administrateur.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="<?= h(url('index.php', ['page' => 'register'])) ?>">
-  <link rel="icon" type="image/png" sizes="96x96" href="<?= h(asset('assets/images/favicon-96x96.png')) ?>">
-  <link rel="icon" href="<?= h(asset('assets/images/favicon.svg')) ?>" type="image/svg+xml" sizes="any">
-  <link rel="icon" href="<?= h(asset('assets/images/favicon.ico')) ?>">
-  <link rel="apple-touch-icon" href="<?= h(asset('assets/images/apple-touch-icon.png')) ?>">
+  <?= favicon_head_tags() ?>
   <link rel="manifest" href="<?= h(asset('assets/images/site.webmanifest')) ?>">
   <meta name="theme-color" content="#0B1020" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0B1020" media="(prefers-color-scheme: dark)">
