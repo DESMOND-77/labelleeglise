@@ -26,10 +26,7 @@ $metaDescription = ($metaDescription ?? '') !== ''
 <?php if (($ogImage ?? '') !== ''): ?>
   <meta property="og:image" content="<?= h($ogImage) ?>">
 <?php endif; ?>
-  <link rel="icon" type="image/png" sizes="96x96" href="<?= h(asset('assets/images/favicon-96x96.png')) ?>">
-  <link rel="icon" href="<?= h(asset('assets/images/favicon.svg')) ?>" type="image/svg+xml" sizes="any">
-  <link rel="icon" href="<?= h(asset('assets/images/favicon.ico')) ?>">
-  <link rel="apple-touch-icon" href="<?= h(asset('assets/images/apple-touch-icon.png')) ?>">
+  <?= favicon_head_tags() ?>
   <meta name="theme-color" content="#0B1020">
   <!-- PWA : manifest résolu pour la racine réelle de déploiement + client hors ligne.
        La vitrine publique est installable au même titre que l'espace de gestion. -->

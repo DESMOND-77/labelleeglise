@@ -39,6 +39,28 @@ function asset(string $path): string
     return APP_URL . ltrim($path, '/');
 }
 
+/** Favicons / Apple touch icons complets, centralisés pour toutes les pages. */
+function favicon_head_tags(): string
+{
+    $items = [
+        ['assets/images/favicon-16x16.png', '16x16', 'image/png'],
+        ['assets/images/favicon-32x32.png', '32x32', 'image/png'],
+        ['assets/images/favicon-48x48.png', '48x48', 'image/png'],
+        ['assets/images/favicon-96x96.png', '96x96', 'image/png'],
+    ];
+    $html = '';
+    foreach ($items as [$path, $sizes, $type]) {
+        $html .= '<link rel="icon" type="' . $type . '" sizes="' . $sizes . '" href="' . h(asset($path)) . '">';
+    }
+    $html .= '<link rel="icon" href="' . h(asset('assets/images/favicon.svg')) . '" type="image/svg+xml" sizes="any">';
+    $html .= '<link rel="icon" href="' . h(asset('assets/images/favicon.ico')) . '">';
+    foreach ([57, 60, 72, 76, 114, 120, 144, 152, 180] as $size) {
+        $html .= '<link rel="apple-touch-icon" sizes="' . $size . 'x' . $size . '" href="' . h(asset('assets/images/apple-touch-' . $size . 'x' . $size . '.png')) . '">';
+    }
+    $html .= '<link rel="apple-touch-icon" href="' . h(asset('assets/images/apple-touch-icon.png')) . '">';
+    return $html;
+}
+
 function redirect(string $path = '', array $params = []): never
 {
     header('Location: ' . url($path, $params));

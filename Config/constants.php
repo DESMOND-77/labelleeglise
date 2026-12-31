@@ -297,8 +297,8 @@ define('CHART_POLES', [
 ]);
 
 define('SLIDES', [
-    ['gradient' => 'linear-gradient(135deg,#0B1020,#1E2438)', 'title' => 'Bienvenue à La Belle Église Internationale Franceville', 'subtitle' => 'Ensemble, grandissons dans la foi et la communion fraternelle.'],
-    ['gradient' => 'linear-gradient(135deg,#1E2438,#7C5F1F)', 'title' => 'Une famille unie', 'subtitle' => 'Chaque bacenta, chaque centre, chaque basonta compte.'],
+    ['gradient' => 'linear-gradient(135deg,#0B1020,#1E2438)', 'image' => 'assets/carousel/1.webp', 'overlay' => 'linear-gradient(135deg,rgba(11,16,32,.82),rgba(30,36,56,.58))', 'title' => 'Bienvenue à La Belle Église Internationale Franceville', 'subtitle' => 'Ensemble, grandissons dans la foi et la communion fraternelle.'],
+    ['gradient' => 'linear-gradient(135deg,#1E2438,#7C5F1F)', 'image' => 'assets/carousel/2.webp', 'overlay' => 'linear-gradient(135deg,rgba(30,36,56,.78),rgba(124,95,31,.48))', 'title' => 'Une famille unie', 'subtitle' => 'Chaque bacenta, chaque centre, chaque basonta compte.'],
     ['gradient' => 'linear-gradient(135deg,#141A2E,#2B3A67)', 'title' => 'Accueillons les nouveaux membres', 'subtitle' => 'Chaque visage est important à nos yeux.'],
 ]);
 
