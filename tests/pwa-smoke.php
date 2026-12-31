@@ -79,7 +79,7 @@ $manifestRaw = $read('assets/images/site.webmanifest');
 $manifest = json_decode($manifestRaw, true);
 $ok(is_array($manifest), 'manifeste JSON valide');
 $ok(strpos((string) ($manifest['name'] ?? ''), 'Internationale') !== false, 'nom de marque corrigé (« Internationale »)');
-$ok(strpos((string) ($manifest['name'] ?? ''), 'Intenationale') === false, 'faute « Intenationale » absente');
+$ok(strpos((string) ($manifest['name'] ?? ''), 'Internationale') === false, 'faute « Internationale » absente');
 $ok(!array_key_exists('orientation', $manifest), 'aucun verrouillage d’orientation (portrait/paysage/desktop)');
 $ok(strtoupper((string) ($manifest['theme_color'] ?? '')) === '#0B1020', 'theme_color aligné sur les layouts');
 $purposes = array_column($manifest['icons'] ?? [], 'purpose');

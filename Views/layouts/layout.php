@@ -259,7 +259,7 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
       <i class="fa-solid fa-chevron-left"></i>
     </button>
     <div class="brand">
-      <div class="brand-logo"><img src="<?= h(asset('assets/images/logo.png')) ?>" alt="La Belle Église Intenationale Franceville"></div>
+      <div class="brand-logo"><img src="<?= h(asset('assets/images/logo.png')) ?>" alt="La Belle Église Internationale Franceville"></div>
       <div class="brand-text">
         <strong><?= h(APP_NAME) ?></strong>
         <span><?= h(APP_LOCATION) ?></span>
@@ -342,10 +342,10 @@ $analyticsVersion = (int) @filemtime(__DIR__ . '/../../assets/js/analytics-exten
 <script>
   // JSON_HEX_TAG/AMP/APOS : les libellés de chart proviennent de données
   // utilisateur (noms de membres, bacentas…) ; on échappe < > & ' pour qu'une
-  // donnée comme "</script><script>…" ne puisse jamais sortir du bloc <script>
-  // (XSS). On ne peut PAS utiliser JSON_HEX_QUOT : il échapperait aussi les
-  // guillemets structurels de l'objet JS ({"a":1}) et casserait la syntaxe.
-  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) ?>;
+  // donnée comme "&lt;/script&gt;&lt;script&gt;…" ne puisse jamais sortir du
+  // bloc <script> (XSS). JSON_HEX_QUOT échappe les guillemets contenus dans
+  // les chaînes JSON, sans modifier les guillemets structurels de l'objet.
+  window.__LBEGF_CHARTS__ = <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script>
 <?php endif; ?>
 <script src="assets/js/app.js?v=<?= $jsVersion ?>"></script>

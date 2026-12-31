@@ -1,7 +1,7 @@
 <?php
 /* Email - rappel de rapport du jour. Variables : $user, $context (type, cibleNom, dateReunion, dueAt, title, message), $formUrl, $appName. */
 $prenom = h($user['prenom'] ?? '');
-$appName = h($appName ?? 'La Belle Église Intenationale Franceville');
+$appName = h($appName ?? 'La Belle Église Internationale Franceville');
 $formUrl = h($formUrl);
 $cibleNom = h($context['cibleNom'] ?? '');
 $type = (string) ($context['type'] ?? 'preventif');

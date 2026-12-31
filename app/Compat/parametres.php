@@ -96,7 +96,7 @@ function responsibility_badge_html(array $row): string
         . h(trim(($row['prenom'] ?? '') . ' ' . ($row['nom'] ?? '')))
         . ' <small>(' . h(ROLE_LABELS[$row['role']] ?? $row['role']) . ')</small>'
         . ' <a class="icon-btn danger" style="width:20px;height:20px;" title="Retirer" data-confirm="Retirer cette responsabilité ?" href="'
-        . h(action_get_url('revoke_responsability', ['rid' => $row['id']]))
+        . h(action_get_url('revoke_responsibility', ['rid' => $row['id']]))
         . '"><i class="fa-solid fa-xmark"></i></a></span>';
 }
 
@@ -227,7 +227,7 @@ function user_responsibilities_panel(array $user): string
         $typeLabel = RESPONSIBILITY_TARGET_LABELS[$targetType]['label'] ?? $targetType;
         $rows .= '<tr><td>' . h($typeLabel) . '</td><td>' . h((string) $targetLabel) . '</td>'
             . '<td class="row-actions"><a class="icon-btn danger" title="Retirer" data-confirm="Retirer cette responsabilité ?" href="'
-            . h(action_get_url('revoke_responsability', ['rid' => $row['id'], 'return_to_user' => $userId]))
+            . h(action_get_url('revoke_responsibility', ['rid' => $row['id'], 'return_to_user' => $userId]))
             . '"><i class="fa-solid fa-trash"></i></a></td></tr>';
     }
     $rows = $rows ?: '<tr><td colspan="3">' . empty_state('fa-inbox', 'Aucune responsabilité.') . '</td></tr>';

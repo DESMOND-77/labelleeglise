@@ -295,7 +295,7 @@ retour vers la recherche globale. Le contexte d'origine n'est pas transporté.
 2. Dans les paramètres le budget des bus et le rapport du jour ne sont pas attribuables or ils doivent l'être 
 3. Au suivie hebdomadaire : a partir du 9 éléments : invités après le culte (on ne peut pas remplir cette partie) meme chose pour diffusion mixlr et nombre d'hushers
 4. Dans la fiche hebdomadaire enlevé :nombre d'ushers 
-5. Dans la fiche hebdomadaire remplacer : thème de semaine par jour de jeune 
+5. Dans la fiche hebdomadaire remplacer : thème de semaine par jour de jeûne
 7. Changé le nom: la belle église Par *la belle église internationale Franceville*
 8. le bouton supprimer pour les membres de bacentas,basontas,basontas,etc... doit juste les enlever de ces derniers et non pas les supprimmer completement de la plateforme
 
@@ -311,7 +311,7 @@ $photoHtml = !empty($c['photo']) ? '<img src="' . h($c['photo']) . '" class="cen
     
 
 1. Quand on enregistre un leader il est directement dirigé sur la liste des bergers
-3. Au niveau de la fiche hebdo ( a la fiche de jour de jeune mettre oui ou non )
+3. Au niveau de la fiche hebdo ( a la fiche de jour de jeûne mettre oui ou non )
 5. Et un berger ne peut pas être mis dans les basontas en tant qu'apparemment seul responsable or il doit également être appartenant
 
 

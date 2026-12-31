@@ -49,7 +49,7 @@ class AlbumController extends Controller
             ]),
             'brand'         => APP_NAME,
             'ogImage'       => '',
-            'metaDescription' => 'Galerie photo de La Belle Église Intenationale Franceville',
+            'metaDescription' => 'Galerie photo de La Belle Église Internationale Franceville',
         ]);
     }
 

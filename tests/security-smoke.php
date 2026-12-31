@@ -48,7 +48,7 @@ $ok(str_contains($actions, 'GET_ACTIONS_REQUIRING_CSRF[$action]'), 'getAction() 
 $ok(str_contains($actions, '\\App\\Core\\Csrf::check'), 'Csrf::check utilisé dans getAction()');
 
 // Les actions destructives doivent figurer dans la liste
-foreach (['delete_centre', 'delete_user', 'revoke_responsability', 'delete_album',
+foreach (['delete_centre', 'delete_user', 'revoke_responsibility', 'delete_album',
           'export_attendance', 'notification_open', 'basonta_remove_member'] as $action) {
     $ok(str_contains($helpers, "'" . $action . "'"), "action « {$action} » dans GET_ACTIONS_REQUIRING_CSRF");
 }
@@ -62,21 +62,21 @@ $layout = $read('Views/layouts/layout.php');
 $ok(str_contains($layout, 'JSON_HEX_TAG'), 'layout : JSON_HEX_TAG sur les charts (anti </script>)');
 $ok(str_contains($layout, 'JSON_HEX_AMP'), 'layout : JSON_HEX_AMP sur les charts');
 $ok(str_contains($layout, 'JSON_HEX_APOS'), 'layout : JSON_HEX_APOS sur les charts');
-// JSON_HEX_QUOT casserait la syntaxe JS de l'objet littéral ({"a":1}) :
-// il échappe les guillemets structurels. Il doit être absent du bloc charts.
+$ok(str_contains($layout, 'JSON_HEX_QUOT'), 'layout : JSON_HEX_QUOT sur les charts');
 $chartsBlockStart = strpos($layout, 'window.__LBEGF_CHARTS__');
 $chartsBlockEnd = strpos($layout, '</script>', $chartsBlockStart);
 $chartsBlock = substr($layout, $chartsBlockStart, $chartsBlockEnd - $chartsBlockStart);
-$ok(!str_contains($chartsBlock, 'JSON_HEX_QUOT'), 'layout : JSON_HEX_QUOT absent du bloc charts (casserait la syntaxe JS)');
+$ok(str_contains($chartsBlock, 'JSON_HEX_QUOT'), 'layout : JSON_HEX_QUOT présent dans le bloc charts');
+$ok(!str_contains($chartsBlock, '</script><script>'), 'layout : commentaire sans terminaison script littérale');
 
 $agenda = $read('Views/pages/agenda.php');
 $ok(str_contains($agenda, 'JSON_HEX_TAG'), 'agenda : JSON_HEX_TAG sur agenda-data');
-// JSON_HEX_QUOT casserait JSON.parse() (échappe les guillemets structurels) :
-// il doit être absent du bloc agenda-data, comme du bloc charts.
+// JSON_HEX_QUOT est sûr dans JSON.parse() : il échappe les guillemets
+// contenus dans les chaînes, pas les guillemets structurels JSON.
 $agendaStart = strpos($agenda, 'id="agenda-data"');
 $agendaEnd = strpos($agenda, '</script>', $agendaStart);
 $agendaBlock = substr($agenda, $agendaStart, $agendaEnd - $agendaStart);
-$ok(!str_contains($agendaBlock, 'JSON_HEX_QUOT'), 'agenda : JSON_HEX_QUOT absent du bloc agenda-data (casserait JSON.parse)');
+$ok(!str_contains($agendaBlock, 'JSON_HEX_QUOT'), 'agenda : JSON_HEX_QUOT absent du bloc agenda-data');
 
 $pwa = $read('app/Helpers/pwa.php');
 // On vérifie l'appel json_encode du boot payload : JSON_HEX_QUOT doit y être
@@ -85,20 +85,74 @@ $pwaBootStart = strpos($pwa, '$boot = json_encode(');
 $pwaBootEnd = strpos($pwa, ');', $pwaBootStart);
 $pwaBootBlock = substr($pwa, $pwaBootStart, $pwaBootEnd - $pwaBootStart);
 $ok(str_contains($pwaBootBlock, 'JSON_HEX_TAG'), 'pwa : JSON_HEX_TAG sur le boot payload');
-$ok(!str_contains($pwaBootBlock, 'JSON_HEX_QUOT'), 'pwa : JSON_HEX_QUOT absent du boot payload (casserait la syntaxe JS)');
+$ok(!str_contains($pwaBootBlock, 'JSON_HEX_QUOT'), 'pwa : JSON_HEX_QUOT absent du boot payload');
 
 /* ---------- 3. Validation de l'en-tête Host (APP_URL) ---------- */
 echo "-- Injection Host (APP_URL)\n";
 $init = $read('Bootstrap/init.php');
-$ok(str_contains($init, 'APP_ALLOWED_HOSTS'), 'init : support de l'allowlist APP_ALLOWED_HOSTS');
+$ok(str_contains($init, 'APP_ALLOWED_HOSTS'), "init : support de l'allowlist APP_ALLOWED_HOSTS");
 $ok(str_contains($init, 'HTTP_HOST refusé'), 'init : refus logged si HTTP_HOST invalide');
-$ok(str_contains($init, 'preg_match'), 'init : validation regex de l'hôte');
+$ok(str_contains($init, 'preg_match'), "init : validation regex de l'hôte");
 
 /* ---------- 4. Redirections ouvertes (notification_open) ---------- */
 echo "-- Ouverture de redirection\n";
 $ok(str_contains($actions, 'isSafeRedirectTarget'), 'méthode isSafeRedirectTarget() présente');
 $ok(str_contains($actions, 'notification_open') && str_contains($actions, 'isSafeRedirectTarget'),
     'notification_open vérifie la cible de redirection');
+
+/* ---------- 5. Cron token via Authorization ---------- */
+echo "-- Cron token\n";
+$cron = $read('app/Controllers/ActionsController.php');
+$ok(str_contains($cron, 'HTTP_AUTHORIZATION'), 'cron : support Authorization header');
+$ok(str_contains($cron, 'HTTP_X_CRON_TOKEN'), 'cron : support X-Cron-Token header');
+$ok(str_contains($cron, 'hash_equals'), 'cron : comparaison hash_equals');
+
+/* ---------- 6. Validator centralisé ---------- */
+echo "-- Validator centralisé\n";
+$registration = $read('app/Services/RegistrationService.php');
+$validator = $read('app/Core/Validator.php');
+$ok(str_contains($registration, 'new \\App\\Core\\Validator'), 'RegistrationService : utilise Validator');
+$ok(str_contains($validator, 'confirmed:'), 'Validator : règle confirmed');
+$ok(str_contains($validator, 'regex:'), 'Validator : règle regex');
+
+/* ---------- 7. Session verified cap ---------- */
+echo "-- Session verified cap\n";
+$rbac = $read('app/Auth/RbacService.php');
+$ok(str_contains($rbac, 'array_unique'), 'RbacService : dédupe verified');
+$ok(str_contains($rbac, 'array_slice($verified, -50)'), 'RbacService : cap verified à 50');
+
+/* ---------- 8. Cache headers ---------- */
+echo "-- Cache headers\n";
+$htaccess = $read('.htaccess');
+$ok(str_contains($htaccess, 'Header set Cache-Control "no-cache, must-revalidate"'), '.htaccess : CSS/JS no-cache + revalidation');
+$ok(!str_contains($htaccess, 'Header set Cache-Control "no-store, no-cache, must-revalidate"'), '.htaccess : CSS/JS ne sont pas no-store');
+
+/* ---------- 9. README / docs drift ---------- */
+echo "-- Documentation\n";
+$readme = $read('README.md');
+$todo = $read('TODO.md');
+$architecture = $read('ARCHITECTURE.md');
+$ok(!str_contains($readme, 'ouvrir install.php dans le navigateur'), 'README : browser install supprimé');
+$ok(str_contains($readme, 'php install.php'), 'README : CLI install documenté');
+$ok(!str_contains($readme, 'Views/components'), 'README : chemin Views/components supprimé');
+$ok(!str_contains($readme, 'Storage/sessions'), 'README : Storage/sessions supprimé');
+$ok(!str_contains($todo, 'Bootstrap/constants.php'), 'TODO : Bootstrap/constants supprimé');
+$ok(!str_contains($architecture, 'Config/auth.php'), 'ARCHITECTURE : Config/auth supprimé');
+
+/* ---------- 10. Typos ---------- */
+echo "-- Typos\n";
+$allText = '';
+foreach (['Config/app.php','Config/constants.php','README.md','CLAUDE.md','TODO.md'] as $file) {
+    $allText .= $read($file);
+}
+$ok(!str_contains($allText, 'Intenationale'), 'app name : Intenationale supprimé');
+$ok(!str_contains($allText, 'Jour(s) de jeune'), 'typo jeûne : Jour(s) de jeune supprimé');
+
+/* ---------- 11. PWA register tradeoff ---------- */
+echo "-- PWA register tradeoff\n";
+$pwaConfig = $read('Config/pwa.php');
+$ok(str_contains($pwaConfig, 'Note sur `register`'), 'PWA : tradeoff register documenté');
+$ok(str_contains($pwaConfig, "'public_cacheable_pages'"), 'PWA : liste public_cacheable_pages');
 
 /* ---------- 5. Limite de tentatives de connexion ---------- */
 echo "-- Anti-bruteforce\n";
@@ -110,12 +164,12 @@ $ok(str_contains($throttle, 'reset'), 'LoginThrottle : reset() après succès');
 
 $auth = $read('app/Auth/AuthenticationService.php');
 $ok(str_contains($auth, 'LoginThrottle::status'), 'AuthenticationService : vérifie le verrou avant authentification');
-$ok(str_contains($auth, 'LoginThrottle::recordFailure'), 'AuthenticationService : enregistre l'échec');
+$ok(str_contains($auth, 'LoginThrottle::recordFailure'), "AuthenticationService : enregistre l'échec");
 $ok(str_contains($auth, 'LoginThrottle::reset'), 'AuthenticationService : efface après succès');
 $ok(str_contains($auth, "'reason' => 'locked'"), 'reason « locked » ajouté à authenticate()');
 
 $loginView = $read('Views/pages/login.php');
-$ok(str_contains($loginView, "'locked'"), 'login.php : message pour reason « locked »');
+$ok(str_contains($loginView, "'locked'"), "login.php : message pour reason « locked »");
 
 /* ---------- 6. Artefacts runtime non versionnés ---------- */
 echo "-- Artefacts runtime\n";

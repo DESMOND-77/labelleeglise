@@ -1,4 +1,4 @@
-# PROJECT_STRUCTURE - La Belle Église Intenationale Franceville
+# PROJECT_STRUCTURE - La Belle Église Internationale Franceville
 
 Rôle détaillé de chaque dossier et fichier de l'application.
 
