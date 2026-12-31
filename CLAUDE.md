@@ -84,6 +84,31 @@ statements) → View. Layers are strict:
 **Adding a page**: route in `Routes/web.php` → controller method → service/repo
 → view in `Views/pages/` → render via `render_page($title, $content, $charts?)`.
 
+**Analytics / charts**:
+- The exhaustive catalogue is `docs/graphs/catalogue_graphiques_statistiques_la_belle_eglise.md`.
+- Existing chart pages include `accueil`, `finances`, `rapport_dashboard`,
+  `assiduite`, `user_analytics`, `user_structure`, `rapport_jour_analytics`,
+  `nouveau_membre_analytics`, `centre_health`, and the advanced analytics pages
+  listed in `Config/constants.php`.
+- Advanced analytics pages are admin-only and route through dedicated
+  `*ExtendedAnalyticsController` / `*ExtendedAnalyticsRepository` pairs.
+- Chart payloads are passed through `render_page(..., $charts)` and serialized
+  to `window.__LBEGF_CHARTS__` in `Views/layouts/layout.php`.
+- `assets/js/app.js` owns the original Chart.js initialization blocks.
+- `assets/js/analytics-extended.js` owns the standalone extended analytics
+  renderer. It is loaded after `app.js` and versioned by `filemtime()` in the
+  layout. New analytics blocks must not be nested inside another
+  `if (charts.xxx)` block; each page/key must be independently reachable.
+- Generic extended analytics uses `autoSeries()`/`autoChart()` for a best-effort
+  render. System analytics has an explicit `systemMap` because its payload
+  keys are not canvas names. Prefer explicit mappings for complex pages.
+- `last_login_at` stores only the latest login timestamp. M-13 shows the
+  history of latest-login timestamps, not every login event. A full login
+  history requires a dedicated `login_history` table.
+- The catalogue contains many structurally possible visualizations that may
+  require empty states, sensitive-data RBAC, or a dedicated table. Do not
+  claim exact catalogue conformance from a generic bar chart alone.
+
 **Adding a POST action**: new `case` in `ActionsController::postAction()` - do
 **not** add `check_csrf()`, it is already called once at the top of `postAction()`
 before the switch. Validate inline / via a service, write via a repository, end
@@ -111,6 +136,15 @@ To expose a new page to non-admin managers, add a *hoist* block after the whole
 (pattern used for `calendrier`/`anniversaires`, `rapports`, `classes`). A new
 page also needs `SECTION_LABELS` + `SECTION_ICONS` + `NAV_ORDER` entries in
 `Config/constants.php`.
+
+**Cache-busting / PWA**:
+- CSS/JS URLs in the main layout use `filemtime()` query versions.
+- `assets/js/analytics-extended.js` is versioned the same way.
+- `.htaccess` sets PHP/HTML/CSS/JS to no-cache/no-store/must-revalidate.
+- `sw.js` uses Network First for `.css`/`.js`, with Cache Storage fallback
+  only when the network fails. Images remain Cache First.
+- The PWA update banner is intentionally not auto-skipped; the user clicks
+  “Actualiser” to activate a waiting worker.
 
 **Adding a table**: extend `Database/Migrations/2024_01_01_000000_create_schema.php`.
 `up()` is built from an initial `$schema` array (blocks 1-5) followed by

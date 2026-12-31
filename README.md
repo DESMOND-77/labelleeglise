@@ -119,8 +119,17 @@ labelleeglise/
 - **Suivi & offrandes** : visites + offrandes par bacenta/centre, totaux mois/année.
 - **Suivi hebdomadaire des bergers** : tableau Jour × Champ, % de réalisation.
 - **Fiche berger** : infos, dîmes, examens, veillées.
-- **Finances** : cumuls Bacentas/Centres, graphique comparatif.
+- **Finances** : cumuls Bacentas/Centres, graphiques temporels, répartition,
+  comparatifs par Centre/Bacenta, dîmes, retraits bus et flux consolidés.
 - **Tableau de bord** : carrousel, compteurs, évolution sur 6 mois, synthèse.
+- **Analyses statistiques** : pages admin dédiées pour comptes/membres,
+  assiduité, rapports du jour, nouveaux membres, reporting, structure,
+  formation, suivi spirituel, visites pastorales, événements, médias,
+  système/PWA et tableaux croisés exécutifs.
+- **Catalogue exhaustif** : `docs/graphs/catalogue_graphiques_statistiques_la_belle_eglise.md`
+  recense les 201 visualisations/KPI possibles. Les pages analytiques sont
+  regroupées dans le menu admin par domaine ; les pages avancées restent
+  réservées au rôle `admin`.
 - **Paramètres** : comptes (CRUD users) + attribution des responsables.
 - **Présentation** : à propos + équipe + articles des centres.
 - **Recherche globale** (admin) → fiche profil avec donut de présence.
@@ -152,6 +161,69 @@ labelleeglise/
 - [docs/plans/pwa-offline-sync-implementation-plan.md](docs/plans/pwa-offline-sync-implementation-plan.md) -
   spécification PWA / hors ligne ; état d'implémentation dans
   [docs/plans/pwa-offline-sync-implementation-status.md](docs/plans/pwa-offline-sync-implementation-status.md).
+
+### 6.1 Analyses statistiques / graphiques
+
+Le catalogue exhaustif est :
+
+- [docs/graphs/catalogue_graphiques_statistiques_la_belle_eglise.md](docs/graphs/catalogue_graphiques_statistiques_la_belle_eglise.md)
+
+Pages admin principales :
+
+| `?page=` | Contenu |
+|---|---|
+| `accueil` | KPI actuels + M-01 à M-04/M-10/M-11/M-05/M-07/M-08/M-12 |
+| `user_analytics` | Comptes, inscriptions, cumul, rôles, statuts, activation, sexe, âge, quartier, connexions |
+| `user_structure` | Effectifs par Bacenta/Centre/Basonta |
+| `member_extended_analytics` | M-14 à M-24 : profils, parrains, accueillants, anniversaires, Basontas, responsabilités |
+| `assiduite` | PR-01/02/03/12 : statuts, taux, distribution, classement |
+| `presence_extended_analytics` | PR-04 à PR-18 : types, cultes, bacentas, basontas, centres, événements, heatmap, veillées, félicitations |
+| `rapport_jour_analytics` | RJ-01 à RJ-07 : présents, composition, nouveaux venus, comparaison Centre/Bacenta |
+| `rapport_jour_extended_analytics` | RJ-05/RJ-08 à RJ-20 : nés de nouveau, scope, tailles, auteurs, livres, corrélations, délais |
+| `nouveau_membre_analytics` | NM-01 à NM-13 : funnel, statuts, conversion, visites, intégrations, charge, réattributions, origine |
+| `rapport_dashboard` | Tableau de bord reporting RP-01 à RP-06 |
+| `rapport_extended_analytics` | RP-07 à RP-24 : retard, heatmap, responsables, relances, scoring, audit |
+| `finances` | FI-01 à FI-05 : temporel, cumul, répartition, comparatifs |
+| `finance_extended_analytics` | FI-06 à FI-21 : saisonnalité, dîmes, retraits, flux, sources, ratios |
+| `structure_extended_analytics` | ST-01 à ST-15 : zones, jours, horaires, couverture, équipe, publication |
+| `formation_extended_analytics` | FM-01 à FM-12 : classes, achèvement, notes, examens, formateurs, funnel |
+| `spiritual_extended_analytics` | SH-01 à SH-11 : suivi hebdo, prière, méditation, thèmes, radar, observations |
+| `pastoral_extended_analytics` | VS-01 à VS-06 : visites, visiteurs, bacentas, saisonnalité, documentation |
+| `event_extended_analytics` | EV-01 à EV-07 : densité, durée, lieux, publication, albums, responsables |
+| `media_extended_analytics` | MD-01 à MD-08 : albums, photos, téléversements, formats, FAQ |
+| `system_extended_analytics` | SY-01 à SY-11 : notifications, lecture, PWA, retries, schéma, entités |
+| `cross_extended_analytics` | CR-02 à CR-11 : croisements exécutifs, charge, formation, assiduité, funnel |
+| `centre_health` | CR-01 : scorecard/radar/heatmap de santé Centre |
+
+Architecture des graphiques :
+
+- Les données SQL sont agrégées dans les repositories.
+- Les contrôleurs transforment les lignes en payload Chart.js.
+- `Views/layouts/layout.php` sérialise le payload dans
+  `window.__LBEGF_CHARTS__`.
+- `assets/js/app.js` initialise les graphiques historiques/originaux.
+- `assets/js/analytics-extended.js` initialise les pages analytiques
+  étendues. Chaque clé `charts.xxx` doit être indépendante.
+- `analytics-extended.js` est versionné par `filemtime()` et chargé après
+  `app.js`.
+- Les URL CSS/JS principales utilisent aussi `filemtime()` pour le
+  cache-busting.
+- `.htaccess` impose `no-cache/no-store/must-revalidate` pour les pages
+  PHP/HTML et les CSS/JS.
+- `sw.js` utilise Network First pour les `.css`/`.js`, avec fallback Cache
+  Storage uniquement si le réseau échoue. Les images restent Cache First.
+
+Limites connues :
+
+- `users.last_login_at` ne contient que la dernière connexion par compte.
+  M-13 ne peut donc pas reconstruire toutes les connexions historiques sans
+  ajouter une table `login_history`.
+- Certaines visualisations du catalogue utilisent des types recommandés
+  précis (heatmap, funnel, boxplot, matrice). Les pages étendues peuvent
+  utiliser une approximation barres/donut tant qu’une conversion exacte
+  n’a pas été ajoutée.
+- Les données sensibles (dîmes, notifications, scoring nominatif) restent
+  réservées aux administrateurs dans les pages analytiques actuelles.
 
 ---
 

@@ -9,6 +9,7 @@ prompts/
 logs/
 graphify-out
 .vscode/
+Storage/cache/
 
 # Scripts d'assertion jetables (vérification manuelle - jamais versionnés)
 tmp/
